@@ -1,7 +1,9 @@
 import { Command } from 'commander';
+import { closeSync } from 'node:fs';
 import * as readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { Writable } from 'node:stream';
+import { isatty } from 'node:tty';
 import { JellyfinApiClient, JellyfinApiError } from '../api/client.js';
 import { saveConfig, getConfig, getSettingsPath, listServers } from '../utils/config.js';
 import { formatOutput } from '../formatters/index.js';
@@ -73,7 +75,12 @@ async function prompt(question: string, hidden = false): Promise<string> {
     rl.removeListener('close', cancel);
     rl.close();
     rl.removeListener('error', onError);
-    if (input.isTTY && !inputEnded && input.isRaw !== wasRaw) input.setRawMode(wasRaw ?? false);
+    if (input.isTTY && inputEnded && !isatty(input.fd)) {
+      // Older Node versions try to restore tty attributes at shutdown even after hangup.
+      closeSync(input.fd);
+    } else if (input.isTTY && !inputEnded && input.isRaw !== wasRaw) {
+      input.setRawMode(wasRaw ?? false);
+    }
     if (hidden) output.write('\n');
   }
 }
