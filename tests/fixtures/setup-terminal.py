@@ -135,9 +135,9 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
                         assert "Synthetic setup input failure." in diagnostic, diagnostic
                         assert "Setup cancelled." not in diagnostic, diagnostic
                     elif format_name == "json":
-                        assert json.loads(diagnostic) == {"error": "Setup cancelled."}, diagnostic
+                        assert diagnostic == '{\n  "error": "Setup cancelled."\n}\n', (cancel_at, mode, diagnostic)
                     else:
-                        assert diagnostic == "type: error\ndata:\n  error: Setup cancelled.\n"
+                        assert diagnostic == "type: error\ndata:\n  error: Setup cancelled.\n", (cancel_at, mode, diagnostic)
                     assert "error: setup left stdin in raw mode" not in diagnostic.lower(), diagnostic
                     assert not server.requests, f"{cancel_at!r} {mode} sent requests: {server.requests!r}"
                     assert not os.path.exists(os.path.join(home, "settings.json"))

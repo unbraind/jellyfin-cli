@@ -44,13 +44,19 @@ async function prompt(question: string, hidden = false): Promise<string> {
   const rl = readline.createInterface({ input, output: promptOutput, terminal: input.isTTY });
   const controller = new AbortController();
   const cancel = (): void => controller.abort();
+  let inputEnded = input.readableEnded;
+  const markInputEnded = (): void => {
+    inputEnded = true;
+  };
   let inputError: Error | undefined;
   const onError = (error: Error): void => {
     // Closing a hung-up PTY can emit a setRawMode error after stdin reaches EOF.
-    if (input.readableEnded) return;
+    if (inputEnded) return;
     inputError = error;
     cancel();
   };
+  // Observe EOF before readline's close handler, including when readableEnded lags the event.
+  input.prependOnceListener('end', markInputEnded);
   process.once('SIGINT', cancel);
   rl.once('SIGINT', cancel);
   rl.once('close', cancel);
@@ -61,12 +67,13 @@ async function prompt(question: string, hidden = false): Promise<string> {
   } catch (error) {
     throw inputError ?? error;
   } finally {
+    input.removeListener('end', markInputEnded);
     process.removeListener('SIGINT', cancel);
     rl.removeListener('SIGINT', cancel);
     rl.removeListener('close', cancel);
     rl.close();
     rl.removeListener('error', onError);
-    if (input.isTTY && !input.readableEnded && input.isRaw !== wasRaw) input.setRawMode(wasRaw ?? false);
+    if (input.isTTY && !inputEnded && input.isRaw !== wasRaw) input.setRawMode(wasRaw ?? false);
     if (hidden) output.write('\n');
   }
 }
@@ -275,7 +282,10 @@ async function setupAction(this: Command, options: SetupCommandOptions): Promise
     await runSetup(options, runtimeFormat);
   } catch (error) {
     if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
-    console.error(formatOutput({ error: 'Setup cancelled.' }, runtimeFormat, 'error'));
+    const diagnostic = formatOutput({ error: 'Setup cancelled.' }, runtimeFormat, 'error');
+    await new Promise<void>((resolve) => {
+      process.stderr.write(`${diagnostic}\n`, () => resolve());
+    });
     process.exit(130);
   }
 }
