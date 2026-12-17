@@ -28,12 +28,9 @@ describe('JellyfinApiClient - New Features v5', () => {
 
   // LiveTV Admin (via livetv submodule)
   describe('LiveTV Admin', () => {
-    it('should get series recordings', async () => {
-      const data = { Items: [{ Id: 'rec1', Name: 'Series Recording' }], TotalRecordCount: 1 };
-      mockFetch.mockResolvedValueOnce(mockOk(data));
-      const result = await client.livetv.getLiveTvSeriesRecordings({ limit: 10 });
-      expect(result.Items).toHaveLength(1);
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/LiveTv/Recordings/Series'), expect.anything());
+    it('does not expose the obsolete series recordings helper', () => {
+      expect(client.livetv).not.toHaveProperty('getLiveTvSeriesRecordings');
+      expect(mockFetch).not.toHaveBeenCalled();
     });
 
     it('should get timer defaults', async () => {
@@ -293,15 +290,15 @@ describe('LiveTvApi - Standalone', () => {
   });
   afterEach(() => { vi.clearAllMocks(); });
 
-  it('should include userId when getting series recordings', async () => {
+  it('should include the configured user ID when getting recordings', async () => {
     mockFetch.mockResolvedValueOnce(mockOk({ Items: [], TotalRecordCount: 0 }));
-    await api.getLiveTvSeriesRecordings();
+    await api.getLiveTvRecordings();
     expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('userId=user-1'), expect.anything());
   });
 
-  it('should use provided userId for series recordings', async () => {
+  it('should use the provided user ID when getting recordings', async () => {
     mockFetch.mockResolvedValueOnce(mockOk({ Items: [], TotalRecordCount: 0 }));
-    await api.getLiveTvSeriesRecordings({ userId: 'other-user' });
+    await api.getLiveTvRecordings({ userId: 'other-user' });
     expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('userId=other-user'), expect.anything());
   });
 

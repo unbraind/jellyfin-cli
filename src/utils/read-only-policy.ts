@@ -161,7 +161,6 @@ export const READ_ONLY_ALLOWED = new Set([
   'livetv info',
   'livetv programs',
   'livetv recording-folders',
-  'livetv recording-groups',
   'livetv recordings',
   'livetv recommended',
   'livetv series-timers',

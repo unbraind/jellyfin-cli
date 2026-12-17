@@ -99,7 +99,7 @@ export function createPlaylistsCommand(): Command {
 
   cmd
     .command('delete <playlistId>')
-    .description('Delete a playlist')
+    .description('Verify and delete a playlist')
     .option('-f, --format <format>', 'Output format')
     .action(async (playlistId, options) => {
       const { client, format, formatter } = await createApiClient(options);

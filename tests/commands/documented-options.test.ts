@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Command } from 'commander';
 import { expect, it } from 'vitest';
 import { createProgram } from '../../src/cli-program.js';
+import { READ_ONLY_ALLOWED } from '../../src/utils/read-only-policy.js';
 
 /**
  * Finds the command invoked by a reference example.
@@ -56,4 +57,32 @@ it('keeps API reference examples and option tables aligned with Commander help',
   }
   expect(examples).toBeGreaterThan(400);
   expect(gaps).toEqual([]);
+});
+
+it('keeps retired Live TV routes out of request wrappers, help, and documentation', () => {
+  const program = createProgram();
+  const apiReference = readFileSync('docs/api.md', 'utf8');
+  const commandIndex = readFileSync('docs/README.md', 'utf8');
+  for (const [group, name] of [['livetv', 'recording-groups'], ['livetv-admin', 'series-recordings']]) {
+    expect(findCommand(program, `jf ${group} ${name}`)).toBeUndefined();
+    expect(READ_ONLY_ALLOWED.has(`${group} ${name}`)).toBe(false);
+    expect(apiReference).not.toContain(`${group} ${name}`);
+    expect(commandIndex).not.toContain(`${group} ${name}`);
+  }
+  for (const file of readdirSync('src/api').filter((name) => name.endsWith('.ts'))) {
+    expect(readFileSync('src/api/' + file, 'utf8')).not.toMatch(/\/LiveTv\/Recordings\/(Groups|Series)\b/i);
+  }
+});
+
+it('documents the required device and playback session for the 10.11 compatibility route', () => {
+  const program = createProgram();
+  const cancel = findCommand(program, 'jf videos cancel-transcoding');
+  expect(cancel?.options.filter((option) => option.mandatory).map((option) => option.long))
+    .toEqual(['--device', '--play-session-id']);
+  expect(cancel?.helpInformation()).toContain('Jellyfin 10.11 compatibility');
+  const docs = readFileSync('docs/api.md', 'utf8');
+  expect(docs).toContain('jf videos cancel-transcoding --device <id> --play-session-id <id>');
+  expect(docs).toContain('Jellyfin 12.4.0 stable OpenAPI omits this compatibility endpoint');
+  expect(docs).not.toContain('--network-path');
+  expect(findCommand(program, 'jf library add-path')?.helpInformation()).not.toContain('--network-path');
 });

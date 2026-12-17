@@ -133,10 +133,16 @@ describe('JellyfinApiClient - New Features', () => {
 
   describe('Playlist API', () => {
     it('should delete a playlist', async () => {
-      mockFetch.mockResolvedValueOnce(createMockResponse(null, { status: 204 }));
+      mockFetch
+        .mockResolvedValueOnce(createMockResponse({ ItemIds: [] }))
+        .mockResolvedValueOnce(createMockResponse(null, { status: 204 }));
       await client.deletePlaylist('playlist-123');
-      expect(mockFetch).toHaveBeenCalledWith(
-        'http://localhost:8096/Playlists/playlist-123',
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        1, 'http://localhost:8096/Playlists/playlist-123',
+        expect.objectContaining({ method: 'GET' })
+      );
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        2, 'http://localhost:8096/Items/playlist-123',
         expect.objectContaining({ method: 'DELETE' })
       );
     });

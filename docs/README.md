@@ -424,7 +424,7 @@ Notes:
 | `jf videos split-episodes <ids...>` | Split episode versions |
 | `jf videos split-movies <ids...>` | Split movie versions |
 | `jf videos delete-alternates <id>` | Delete alternate sources |
-| `jf videos cancel-transcoding` | Cancel active video encodings |
+| `jf videos cancel-transcoding --device <id> --play-session-id <id>` | Cancel one playback transcode on Jellyfin 10.11 |
 
 ### Playback Control
 
@@ -483,7 +483,6 @@ Notes:
 | `jf livetv guide-info` | Get guide date range |
 | `jf livetv recommended` | Get recommended programs |
 | `jf livetv recording-folders` | Get recording folders |
-| `jf livetv recording-groups` | Get recording groups |
 | `jf livetv recording <id>` | Get single recording |
 | `jf livetv delete-recording <id>` | Delete a recording |
 | `jf livetv discover-tuners` | Discover tuner devices |
@@ -495,7 +494,6 @@ Notes:
 
 | Command | Description |
 |---------|-------------|
-| `jf livetv-admin series-recordings` | List series recordings |
 | `jf livetv-admin timer-defaults` | Get timer default values |
 | `jf livetv-admin update-timer <id>` | Update an existing timer |
 | `jf livetv-admin create-series-timer` | Create a series timer |

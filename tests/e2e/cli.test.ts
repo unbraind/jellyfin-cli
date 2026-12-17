@@ -1205,7 +1205,7 @@ describe.skipIf(skip)('E2E quickconnect', () => {
 
 // -------------------------------------------------------------------------
 // Live TV (read-only; empty results are valid when Live TV not configured)
-// NOTE: recording-folders and recording-groups require LiveTV to be configured.
+// NOTE: recording-folders requires LiveTV to be configured.
 // -------------------------------------------------------------------------
 
 describe.skipIf(skip)('E2E livetv', () => {
@@ -1279,9 +1279,10 @@ describe.skipIf(skip)('E2E livetv', () => {
     expect(out).toMatch(/recording/i);
   }, T);
 
-  it('livetv recording-groups help is available', async () => {
-    const out = await jf('livetv', 'recording-groups', '--help');
-    expect(out).toMatch(/recording/i);
+  it('livetv help omits the retired recording groups command', async () => {
+    const out = await jf('livetv', '--help');
+    expect(out).toContain('recording-folders');
+    expect(out).not.toContain('recording-groups');
   }, T);
 });
 

@@ -6,8 +6,42 @@ status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#84","github_author:unbraind"
 created_at: "2026-12-17T14:11:02Z"
-updated_at: "2026-12-17T14:12:09.819Z"
+updated_at: "2026-12-17T15:26:18.305Z"
 author: pm-github
+comments[5]{created_at,author,text}:
+  "2026-12-17T15:16:26.191Z",codex-agent,"Reproduced the four reported requests on main using an isolated loopback stub and --explain. Stop encoding omitted playSessionId, recording groups requested a removed endpoint, add-path sent PathInfo.NetworkPath, and share duplicated UserId in the body. The stable contract identifies itself as 12.4.0."
+  "2026-12-17T15:19:47.517Z",codex-agent,Confirmed the 10.11.11 stop-encoding action requires both IDs. Keep this explicit compatibility command because that release implements it and 12.4.0 exposes no replacement. Retire the obsolete recording groups and series routes. Apply the current media-path and playlist-user DTOs through both affected request entry points. Playlist deletion uses a verified playlist lookup before the documented item delete endpoint.
+  "2026-12-17T15:25:57.272Z",codex-agent,"Verified the stable OpenAPI 12.4.0 snapshot (SHA-256 02a6064916b7e08f1f1d8d7ffc1fb1c7623df0e378729fcd7fd353766868036e) against the 10.11.11 source. The obsolete series recordings action also returns an empty result in 10.11.11. Library folder creation sends repeated paths queries, library options wrap the DTO in the request body, and playlist updates keep valid Users and IsPublic while omitting the obsolete top-level UserId. Follow-up jf-qrq1 tracks plugin, HLS URL, and configuration contracts in GitHub #87."
+  "2026-12-17T15:26:01.156Z",codex-agent,"Revert proof in an isolated source copy: 23 independent reverts caused 27 assertion failures. Cancellation query, blank-ID validation, and each required flag failed independently. Restoring the network-path flag, legacy media path add/update fields, folder path encoding, library options wrapper, or nested path fields failed. Playlist share and update payloads and guarded item deletion failed for both client surfaces. Restored Live TV groups/series commands, route helpers, the old read-only policy entry, the API reference and the command index each failed their contract assertions. After restoring the fixed code, all 97 tests in the same three files passed."
+  "2026-12-17T15:26:08.164Z",codex-agent,"Loopback request and Commander audit tests linked and run via pm test: 45 passed. Targeted Node: 766 passed, 1 skipped, 47 files. Targeted Bun: 767 passed, 185 skipped, 48 files (live E2E deliberately unconfigured). npm exec and native bunx each passed 9 packed CLI cases, validating JSON and TOON wire/output contracts and no-request rejections. Exact-head full gates are delegated to CI."
+files[22]{path,scope}:
+  src/api/client-ext.ts,project
+  src/api/client.ts,project
+  src/api/library.ts,project
+  src/api/livetv.ts,project
+  src/api/playlists.ts,project
+  src/commands/library.ts,project
+  src/commands/livetv-admin.ts,project
+  src/commands/livetv-extended.ts,project
+  src/commands/playlists.ts,project
+  src/commands/videos.ts,project
+  src/types/index.ts,project
+  src/types/library-admin.ts,project
+  src/types/library.ts,project
+  src/types/media.ts,project
+  src/utils/read-only-policy.ts,project
+  tests/api/new-features-v2.test.ts,project
+  tests/api/new-features-v3.test.ts,project
+  tests/api/new-features-v4.test.ts,project
+  tests/api/new-features-v5.test.ts,project
+  tests/commands/command-requests.test.ts,project
+  tests/commands/documented-options.test.ts,project
+  tests/e2e/cli.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/command-requests.test.ts tests/commands/documented-options.test.ts",project,codex-agent,"2026-12-17T15:22:25.925Z",local_mutation,fix/legacy-routes-1217
+docs[2]{path,scope}:
+  docs/api.md,project
+  docs/README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T14:11:02Z"

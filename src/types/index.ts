@@ -30,7 +30,7 @@ export {
   ITEM_SORT_FIELDS,
   SORT_ORDERS,
 } from './api-queries.js';
-export type { LiveTvInfo, LiveTvServiceInfo, PlaylistCreationResult, RecommendationDto, RecommendationType, SimilarItemResult } from './media.js';
+export type { LiveTvInfo, LiveTvServiceInfo, PlaylistCreationResult, UpdatePlaylistDto, RecommendationDto, RecommendationType, SimilarItemResult } from './media.js';
 
 export type { PluginInfo, PluginStatus, PluginStatusInfo, RepositoryInfo, PluginInstallationCancelled } from './plugins.js';
 export type { DeviceInfo, DeviceCapabilities, DeviceOptions } from './devices.js';

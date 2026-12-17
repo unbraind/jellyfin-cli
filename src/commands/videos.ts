@@ -49,13 +49,14 @@ export function createVideosCommand(): Command {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('cancel-transcoding').description('Cancel active video transcoding sessions')
+  cmd.command('cancel-transcoding').description('Cancel a playback transcode (Jellyfin 10.11 compatibility)')
     .option('-f, --format <format>', 'Output format')
-    .option('--device <id>', 'Specific device ID')
+    .requiredOption('--device <id>', 'Playback device ID')
+    .requiredOption('--play-session-id <id>', 'Playback session ID from PlaybackInfo')
     .action(async (options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        await client.cancelActiveEncodings(options.device);
+        await client.cancelActiveEncodings(options.device, options.playSessionId);
         console.log(formatter.formatMessage('Active transcoding cancelled', true));
       } catch (err) { handleError(err, format); }
     });
