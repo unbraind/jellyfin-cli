@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-73
 title: Handle cancellation consistently in non-secret setup prompts
 description: "GH issue #73: https://github.com/unbraind/jellyfin-cli/issues/73 · author @unbraind · created 2026-10-02T19:16:26Z · updated 2026-10-02T19:16:26Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/jellyfin-cli#73","github_author:unbraind"
 created_at: "2026-10-02T19:16:26Z"
-updated_at: "2026-12-17T20:11:32.066Z"
+updated_at: "2026-12-17T20:22:51.320Z"
+closed_at: "2026-12-17T20:22:48.816Z"
+completed_at: "2026-12-17T20:21:40.000Z"
 author: pm-github
 comments[9]{created_at,author,text}:
   "2026-12-17T19:45:39.073Z",codex-agent,"Reproduced on main d1c7f6f in a real PTY with isolated settings. Node 22.23.4 and Bun 1.4.5 exited 1 at the server URL prompt on Ctrl+C and emitted AbortError. Plan: share one prompt and one cancellation handler across setup and its wizard alias, and defer all Jellyfin traffic until prompt collection completes."
@@ -29,6 +31,7 @@ tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope}:
   docs/api.md,project
   docs/security.md,project
+close_reason: "Delivered by #105 \"fix(setup): cancel all wizard prompts consistently\" (merged as a8b0f31). All required checks passed on the PR head 56345d6. jf setup and jf setup wizard share one cancellation boundary: Ctrl+C (SIGINT), stdin EOF and readline close at any prompt (server URL, output format, timeout, auth choice, username, password, API key) print the structured 'Setup cancelled.' error in the selected output format and exit 130. Terminal raw mode is restored, all answers are collected before contacting the server (discovery still precedes authentication), and nothing is saved and no request is sent after a cancellation. A successful password setup still authenticates once (#102). PTY proofs on Node 22 and Bun, including the packed npm and bunx installs: 32 cancellation cases asserting exit 130, exact JSON/TOON stderr, no settings file and zero loopback requests. The post-command GitHub star prompt is tracked separately in #104."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-10-02T19:16:26Z"
