@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-80
 title: "fix: align remaining command help and required request bodies"
 description: "GH issue #80: https://github.com/unbraind/jellyfin-cli/issues/80 · author @unbraind · created 2026-12-17T13:26:45Z · updated 2026-12-17T13:27:11Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#80","github_author:unbraind"
 created_at: "2026-12-17T13:26:45Z"
-updated_at: "2026-12-17T14:15:05.778Z"
+updated_at: "2026-12-17T14:50:59.713Z"
+closed_at: "2026-12-17T14:50:59.531Z"
+completed_at: "2026-12-17T14:50:59.531Z"
 author: pm-github
 comments[4]{created_at,author,text}:
   "2026-12-17T14:06:22.886Z",codex-agent,"The baseline docs audit reproduced 38 missing flag spellings. Verified stable OpenAPI 12.4.0. Both named POST routes require JSON, and the same missing body can occur on SyncPlay New, NextItem and PreviousItem. The standalone LibraryApi has no production imports or callers; the library add-path command and its existing API tests use JellyfinExtensions."
@@ -30,6 +32,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "npm run test:portable -- --maxWorkers=2 tests/commands/documented-options.test.ts tests/commands/command-requests.test.ts",project,codex-agent,"2026-12-17T14:11:50.761Z",local_mutation,fix/command-contracts-1217
 docs[1]{path,scope}:
   docs/api.md,project
+close_reason: "Delivered by #85 \"fix(cli): align command help and required request bodies\" (merged as 1071485). Checks successful at the PR head c8c19be: Analyze (actions), Analyze (javascript-typescript), CodeQL, Commit Subject Style, Quality Gates, Secret Scanning (Tracked + History), Semantic PR Title, Version Policy, npm Compatibility. The legacy-route review is tracked in #84."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T13:26:45Z"
