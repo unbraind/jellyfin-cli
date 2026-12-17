@@ -2022,9 +2022,32 @@ Download a remote image to an item.
 jf media download-image <itemId> [--type <type>] [--url <url>]
 ```
 
+### HLS URL compatibility
+
+These commands print URLs using the configured server address. The player supplies any
+required authentication. Use the media source ID from PlaybackInfo for an alternate source.
+The two master builders use the item ID as the media source ID by default.
+
+| Command | Jellyfin 10.11.11 controller | Jellyfin 12.4.0 stable OpenAPI |
+| --- | --- | --- |
+| `media hls-url` | `/Videos/{itemId}/master.m3u8`, requires `mediaSourceId` | Omitted |
+| `media audio-hls-master-url` | `/Audio/{itemId}/master.m3u8`, requires `mediaSourceId` | Omitted |
+| `media audio-hls-variant-url` | `/Audio/{itemId}/main.m3u8`, accepts optional `mediaSourceId` | Omitted |
+| `media hls-legacy-url` | `/Videos/{itemId}/hls/{playlistId}/stream.m3u8` is registered, but the handler rejects the `.m3u8` extension with HTTP 400 | Omitted |
+| `media hls-audio-segment-url` | `/Audio/{itemId}/hls/{segmentId}/stream.mp3` serves an existing legacy MP3 segment | Omitted |
+
+The CLI preserves these URL shapes for compatibility. Playback on Jellyfin 12.4.0
+is unverified for all five shapes. The stable schema's trickplay and subtitle
+playlists serve different resources. The legacy builders take IDs for existing
+transcode output and expose no media-source or bitrate controls.
+
+[Jellyfin 10.11.11 dynamic HLS controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/DynamicHlsController.cs)
+· [Jellyfin 10.11.11 legacy HLS controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/HlsSegmentController.cs)
+· [Jellyfin 12.4.0 stable OpenAPI](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json)
+
 ### media hls-url
 
-Get HLS master playlist URL.
+Print a video HLS master playlist URL. `--max-bitrate` sets the requested `videoBitRate` in bps.
 
 ```bash
 jf media hls-url <itemId> [--media-source <id>] [--audio-stream <index>] [--subtitle-stream <index>] [--max-bitrate <bps>]
@@ -2054,7 +2077,7 @@ Output type: `audio_stream_url`
 
 ### media audio-hls-master-url
 
-Get HLS audio master playlist URL.
+Print an audio HLS master playlist URL. `--max-bitrate` sets `maxStreamingBitrate` in bps.
 
 ```bash
 jf media audio-hls-master-url <itemId> [--media-source <id>] [--audio-stream <index>] [--max-bitrate <bps>]
@@ -2064,7 +2087,7 @@ Output type: `audio_hls_master_url`
 
 ### media audio-hls-variant-url
 
-Get HLS audio variant playlist URL.
+Print an audio HLS variant playlist URL. `--max-bitrate` sets `maxStreamingBitrate` in bps.
 
 ```bash
 jf media audio-hls-variant-url <itemId> [--media-source <id>] [--audio-stream <index>] [--max-bitrate <bps>]
@@ -2074,20 +2097,20 @@ Output type: `audio_hls_variant_url`
 
 ### media hls-legacy-url
 
-Get legacy HLS video playlist URL.
+Print the historical video HLS playlist URL. Jellyfin 10.11.11 returns HTTP 400 for this shape.
 
 ```bash
-jf media hls-legacy-url <itemId> <playlistId> [--media-source <id>] [--max-bitrate <bps>]
+jf media hls-legacy-url <itemId> <playlistId>
 ```
 
 Output type: `hls_legacy_url`
 
 ### media hls-audio-segment-url
 
-Get legacy HLS audio segment URL.
+Print the URL of an existing legacy MP3 segment on Jellyfin 10.11.
 
 ```bash
-jf media hls-audio-segment-url <itemId> <segmentId> [--media-source <id>] [--max-bitrate <bps>]
+jf media hls-audio-segment-url <itemId> <segmentId>
 ```
 
 Output type: `hls_audio_segment_url`
@@ -4104,42 +4127,59 @@ Output type: `message`
 
 ---
 
+## Merge Versions plugin prerequisites
+
+Install a Merge Versions plugin build compatible with the target Jellyfin server and
+use credentials accepted by the plugin. Plugin `10.11.0.1` (built for Jellyfin 10.11)
+and `12.0.0` (built for the Jellyfin 12.0 prerelease) require authentication.
+Plugin `12.0.1` (built against Jellyfin 12.1.0) requires elevated credentials.
+
+All three versions accept bodyless POSTs to `/MergeVersions/MergeEpisodes`,
+`/MergeVersions/MergeMovies`, `/MergeVersions/SplitEpisodes`, and
+`/MergeVersions/SplitMovies`. Each action scans the whole library for eligible
+items of its media type. Supply `--confirm` for every action. Use
+`videos merge-versions <ids...>` for Jellyfin's separate item-scoped video merge.
+
+[Plugin 10.11.0.1 controller](https://github.com/danieladov/jellyfin-plugin-mergeversions/blob/10.11.0.1/Jellyfin.Plugin.MergeVersions/Api/MergeVersionsController.cs)
+· [Plugin 12.0.0 controller](https://github.com/danieladov/jellyfin-plugin-mergeversions/blob/12.0.0/Jellyfin.Plugin.MergeVersions/Api/MergeVersionsController.cs)
+· [Plugin 12.0.1 controller](https://github.com/danieladov/jellyfin-plugin-mergeversions/blob/12.0.1/Jellyfin.Plugin.MergeVersions/Api/MergeVersionsController.cs)
+
 ## videos merge-episodes
 
-Merge multiple episode items into a single record.
+Merge eligible episode versions across the entire library.
 
 ```bash
-jf videos merge-episodes <ids...> [-f format]
+jf videos merge-episodes --confirm [-f format]
 ```
 
 Output type: `message`
 
 ## videos merge-movies
 
-Merge multiple movie items into a single record.
+Merge eligible movie versions across the entire library.
 
 ```bash
-jf videos merge-movies <ids...> [-f format]
+jf videos merge-movies --confirm [-f format]
 ```
 
 Output type: `message`
 
 ## videos split-episodes
 
-Split merged episode versions back into separate records.
+Split eligible merged episode versions across the entire library.
 
 ```bash
-jf videos split-episodes <ids...> [-f format]
+jf videos split-episodes --confirm [-f format]
 ```
 
 Output type: `message`
 
 ## videos split-movies
 
-Split merged movie versions back into separate records.
+Split eligible merged movie versions across the entire library.
 
 ```bash
-jf videos split-movies <ids...> [-f format]
+jf videos split-movies --confirm [-f format]
 ```
 
 Output type: `message`
@@ -4624,14 +4664,25 @@ Output type: `metadata_options`
 
 ### system update-config
 
-Update the full server application configuration (POST /System/Configuration). Accepts JSON via `--data` flag or stdin.
+Replace the full server application configuration using `POST /System/Configuration`.
+This requires elevated credentials. Export the current JSON, edit the intended fields,
+and send back the whole object using `--data` or stdin. A partial object can reset omitted
+values to server defaults.
 
 ```bash
-jf system update-config --data '{"EnableCaseSensitiveItemIds": true}'
-echo '{"MetadataCountryCode": "US"}' | jf system update-config
+jf system config --format json > server-config.json
+# After editing server-config.json:
+jf system update-config < server-config.json
 ```
 
-> ⚠️ Admin only. Merges with existing config. Use `system config` first to see current values.
+The Jellyfin 10.11.11 model and the Jellyfin 12.4.0 stable schema declare
+`MetadataPath`. Older saved JSON may also contain `MetadataNetworkPath`.
+The CLI forwards all fields from supplied JSON, including that legacy field and
+any other server-returned fields. Jellyfin interprets the submitted object.
+
+[Jellyfin 10.11.11 configuration controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/ConfigurationController.cs)
+· [Jellyfin 10.11.11 configuration model](https://github.com/jellyfin/jellyfin/blob/v10.11.11/MediaBrowser.Model/Configuration/ServerConfiguration.cs)
+· [Jellyfin 12.4.0 stable OpenAPI](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json)
 
 ### system update-config-section
 

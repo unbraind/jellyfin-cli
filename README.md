@@ -497,11 +497,11 @@ are retained as an optional compatibility surface and support all global output 
 - `jf media external-id-infos <itemId>` - Alias for external IDs
 - `jf media remote-images <itemId>` - Get remote images
 - `jf media download-image <itemId>` - Download remote image
-- `jf media hls-url <itemId>` - Get HLS playlist URL
+- `jf media hls-url <itemId>` - Print a video HLS master URL (Jellyfin 10.11 compatibility)
 - `jf media video-stream-url <itemId>` - Get direct video stream URL
 - `jf media audio-stream-url <itemId>` - Get direct audio stream/universal URL
-- `jf media hls-legacy-url <itemId> <playlistId>` - Get legacy HLS playlist URL
-- `jf media hls-audio-segment-url <itemId> <segmentId>` - Get legacy HLS audio segment URL
+- `jf media hls-legacy-url <itemId> <playlistId>` - Print the historical video HLS URL (Jellyfin 10.11.11 rejects it)
+- `jf media hls-audio-segment-url <itemId> <segmentId>` - Print an existing legacy MP3 segment URL (Jellyfin 10.11 compatibility)
 - `jf media item-file-url <itemId>` - Get direct item file URL
 - `jf media kodi-strm-url <type> <id>` - Get Kodi `.strm` URL
 - `jf media branding-css-url` - Get static branding CSS URL

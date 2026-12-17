@@ -72,13 +72,13 @@ export function attachMediaUrlCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('audio-hls-master-url <itemId>').description('Get HLS audio master playlist URL')
+  cmd.command('audio-hls-master-url <itemId>').description('Print an audio HLS master URL (Jellyfin 10.11 compatibility)')
     .option('-f, --format <format>', 'Output format')
-    .option('--media-source <id>', 'Media source ID')
+    .option('--media-source <id>', 'Media source ID (defaults to the item ID)')
     .option('--audio-stream <index>', 'Audio stream index')
     .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = client.getAudioHlsMasterPlaylistUrl(itemId, {
           mediaSourceId: options.mediaSource,
@@ -89,13 +89,13 @@ export function attachMediaUrlCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('audio-hls-variant-url <itemId>').description('Get HLS audio variant playlist URL')
+  cmd.command('audio-hls-variant-url <itemId>').description('Print an audio HLS variant URL (Jellyfin 10.11 compatibility)')
     .option('-f, --format <format>', 'Output format')
     .option('--media-source <id>', 'Media source ID')
     .option('--audio-stream <index>', 'Audio stream index')
     .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = client.getAudioHlsVariantPlaylistUrl(itemId, {
           mediaSourceId: options.mediaSource,
@@ -106,32 +106,22 @@ export function attachMediaUrlCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('hls-legacy-url <itemId> <playlistId>').description('Get legacy HLS playlist URL')
+  cmd.command('hls-legacy-url <itemId> <playlistId>').description('Print the historical video HLS playlist URL (Jellyfin 10.11.11 rejects it)')
     .option('-f, --format <format>', 'Output format')
-    .option('--media-source <id>', 'Media source ID')
-    .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, playlistId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
-        const url = client.getLegacyHlsVideoPlaylistUrl(itemId, playlistId, {
-          mediaSourceId: options.mediaSource,
-          maxStreamingBitrate: parseOptionalInt(options.maxBitrate),
-        });
+        const url = client.getLegacyHlsVideoPlaylistUrl(itemId, playlistId);
         console.log(formatter.formatToon({ url, item_id: itemId, playlist_id: playlistId }, 'hls_legacy_url'));
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('hls-audio-segment-url <itemId> <segmentId>').description('Get legacy HLS audio segment URL')
+  cmd.command('hls-audio-segment-url <itemId> <segmentId>').description('Print a legacy MP3 segment URL (Jellyfin 10.11 compatibility, existing segment required)')
     .option('-f, --format <format>', 'Output format')
-    .option('--media-source <id>', 'Media source ID')
-    .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, segmentId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
-        const url = client.getLegacyHlsAudioSegmentUrl(itemId, segmentId, {
-          mediaSourceId: options.mediaSource,
-          maxStreamingBitrate: parseOptionalInt(options.maxBitrate),
-        });
+        const url = client.getLegacyHlsAudioSegmentUrl(itemId, segmentId);
         console.log(formatter.formatToon({ url, item_id: itemId, segment_id: segmentId }, 'hls_audio_segment_url'));
       } catch (err) { handleError(err, format); }
     });

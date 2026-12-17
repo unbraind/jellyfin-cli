@@ -1,0 +1,21 @@
+id: pm-github-2d14d5ab5566-90
+title: Audit authentication and user discovery in other URL builders
+description: "GH issue #90: https://github.com/unbraind/jellyfin-cli/issues/90 · author @unbraind · created 2026-12-17T15:49:40Z · updated 2026-12-17T15:49:40Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/jellyfin-cli#90","github_author:unbraind"
+created_at: "2026-12-17T15:49:40Z"
+updated_at: "2026-12-17T15:49:54.353Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T15:49:40Z"
+github_link_only: false
+github_number: 90
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T15:49:40Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/90"
+body: "The streaming HLS builders covered by #87 have a URL-only path. Seven other commands still use the request client initializer before printing a URL.\n\n- `media video-stream-url`\n- `media audio-stream-url`\n- `media item-file-url`\n- `media kodi-strm-url`\n- `media branding-css-url`\n- `trickplay hls-url`\n- `trickplay tile-url`\n\nWith an empty configuration directory, a synthetic API key, and no configured user ID, each invocation sent `GET /Users` to an isolated loopback stub before printing its URL. The initializer can also attempt password authentication. These commands do not fetch the generated URL.\n\nAudit which URLs can be printed from configuration alone and which require a credential in the resulting URL. Preserve existing route and output formats, and verify any request changes and credential prerequisites with a loopback stub and packed npm and Bun consumers."

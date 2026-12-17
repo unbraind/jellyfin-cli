@@ -86,3 +86,45 @@ it('documents the required device and playback session for the 10.11 compatibili
   expect(docs).not.toContain('--network-path');
   expect(findCommand(program, 'jf library add-path')?.helpInformation()).not.toContain('--network-path');
 });
+
+it('documents whole-library plugin scope and mandatory confirmation for all four actions', () => {
+  const program = createProgram();
+  const apiReference = readFileSync('docs/api.md', 'utf8');
+  const commandIndex = readFileSync('docs/README.md', 'utf8');
+  for (const action of ['merge-episodes', 'merge-movies', 'split-episodes', 'split-movies']) {
+    const example = 'jf videos ' + action;
+    const command = findCommand(program, example);
+    expect(command?.registeredArguments).toEqual([]);
+    expect(command?.options.filter((option) => option.mandatory).map((option) => option.long)).toEqual(['--confirm']);
+    const help = command?.helpInformation().replace(/\s+/g, ' ');
+    expect(help).toContain('library-wide');
+    expect(help).toContain('Merge Versions plugin');
+    expect(apiReference).toContain(example + ' --confirm');
+    expect(commandIndex).toContain(example + ' --confirm');
+  }
+  for (const version of ['10.11.0.1', '12.0.0', '12.0.1']) {
+    expect(apiReference).toContain('Plugin ' + version + ' controller');
+  }
+  expect(apiReference).toContain('bodyless POSTs');
+});
+
+it('explains HLS route compatibility and full configuration replacement', () => {
+  const program = createProgram();
+  const apiReference = readFileSync('docs/api.md', 'utf8');
+  expect(apiReference).toContain('Jellyfin 10.11.11 controller | Jellyfin 12.4.0 stable OpenAPI');
+  expect(apiReference).toContain('Playback on Jellyfin 12.4.0\nis unverified for all five shapes');
+  expect(apiReference).toContain('the handler rejects the `.m3u8` extension with HTTP 400');
+  expect(apiReference).toContain('forwards all fields from supplied JSON');
+  expect(apiReference).toContain('A partial object can reset omitted');
+  const legacyHelp = findCommand(program, 'jf media hls-legacy-url')?.helpInformation();
+  expect(legacyHelp).toContain('10.11.11 rejects it');
+  expect(legacyHelp).not.toContain('--media-source');
+  expect(findCommand(program, 'jf media hls-audio-segment-url')?.helpInformation()).not.toContain('--max-bitrate');
+  expect(findCommand(program, 'jf system update-config')?.helpInformation()).toContain('Replace server application configuration');
+});
+
+it('keeps the typed configuration aligned with the reviewed metadata path fields', () => {
+  const declaration = readFileSync('src/types/server.ts', 'utf8');
+  expect(declaration).toMatch(/^\s+MetadataPath\?: string \| null;/m);
+  expect(declaration).not.toMatch(/^\s+MetadataNetworkPath\??:/m);
+});

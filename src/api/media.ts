@@ -1,4 +1,5 @@
 import { ApiClientBase } from './base.js';
+import { buildQueryString } from './types.js';
 import type {
   BaseItemDto,
   QueryResult,
@@ -7,6 +8,36 @@ import type {
   LyricsInfo,
   UploadSubtitleDto,
 } from '../types/index.js';
+
+/** Options for the 10.11 video HLS master playlist. */
+export interface VideoHlsOptions {
+  mediaSourceId?: string;
+  audioStreamIndex?: number;
+  subtitleStreamIndex?: number;
+  maxStreamingBitrate?: number;
+  videoCodec?: string;
+  audioCodec?: string;
+}
+
+/**
+ * Builds the video HLS master URL using 10.11 controller query names.
+ * @param baseUrl - The Jellyfin base URL.
+ * @param itemId - The video item ID and default media source ID.
+ * @param userId - The configured user ID, retained for URL consumers.
+ * @param options - Playback query options.
+ * @returns The playlist URL for an authenticated player.
+ */
+export function buildVideoHlsMasterUrl(
+  baseUrl: string,
+  itemId: string,
+  userId: string | undefined,
+  options: VideoHlsOptions = {},
+): string {
+  const { maxStreamingBitrate, ...params } = options;
+  return `${baseUrl}/Videos/${itemId}/master.m3u8${buildQueryString({
+    ...params, mediaSourceId: params.mediaSourceId ?? itemId, videoBitRate: maxStreamingBitrate, userId,
+  })}`;
+}
 
 /**
  * Provides media api behavior for the Jellyfin client and command runtime.
@@ -175,15 +206,7 @@ export class MediaApi extends ApiClientBase {
    * @param params.audioCodec - The audio codec value required by this operation.
    * @returns - The normalized string representation.
    */
-  getHlsMasterPlaylistUrl(itemId: string, params?: { mediaSourceId?: string; audioStreamIndex?: number; subtitleStreamIndex?: number; maxStreamingBitrate?: number; videoCodec?: string; audioCodec?: string }): string {
-    const queryParams = { ...params, userId: this.userId };
-    const searchParams = new URLSearchParams();
-    for (const [key, value] of Object.entries(queryParams)) {
-      if (value !== undefined && value !== null) {
-        searchParams.append(key, String(value));
-      }
-    }
-    const qs = searchParams.toString();
-    return `${this.getBackendUrl()}/Videos/${itemId}/master.m3u8${qs ? `?${qs}` : ''}`;
+  getHlsMasterPlaylistUrl(itemId: string, params?: VideoHlsOptions): string {
+    return buildVideoHlsMasterUrl(this.getBackendUrl(), itemId, this.userId, params);
   }
 }

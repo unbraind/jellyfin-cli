@@ -188,7 +188,7 @@ export function createSystemCommand(): Command {
 
   cmd
     .command('config')
-    .description('Get server application configuration')
+    .description('Get server application configuration, including fields returned by Jellyfin')
     .option('-f, --format <format>', 'Output format')
     .action(async (options) => {
       const { client, format } = await createApiClient(options);
@@ -262,9 +262,9 @@ export function createSystemCommand(): Command {
 
   cmd
     .command('update-config')
-    .description('Update server application configuration (send full or partial JSON config)')
+    .description('Replace server application configuration with the full JSON object')
     .option('-f, --format <format>', 'Output format')
-    .option('--data <json>', 'Configuration JSON string')
+    .option('--data <json>', 'Full configuration JSON (preserve fields from system config)')
     .action(async (options) => {
       const { client, format } = await createApiClient(options);
       try {

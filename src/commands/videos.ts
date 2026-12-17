@@ -61,45 +61,27 @@ export function createVideosCommand(): Command {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('merge-episodes <ids...>').description('Merge multiple episode items into a single record')
-    .option('-f, --format <format>', 'Output format')
-    .action(async (ids, options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        await client.mergeEpisodeVersions(ids);
-        console.log(formatter.formatMessage(`Merged ${ids.length} episode version(s)`, true));
-      } catch (err) { handleError(err, format); }
-    });
-
-  cmd.command('merge-movies <ids...>').description('Merge multiple movie items into a single record')
-    .option('-f, --format <format>', 'Output format')
-    .action(async (ids, options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        await client.mergeMovieVersions(ids);
-        console.log(formatter.formatMessage(`Merged ${ids.length} movie version(s)`, true));
-      } catch (err) { handleError(err, format); }
-    });
-
-  cmd.command('split-episodes <ids...>').description('Split merged episode versions back into separate records')
-    .option('-f, --format <format>', 'Output format')
-    .action(async (ids, options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        await client.splitEpisodeVersions(ids);
-        console.log(formatter.formatMessage(`Split ${ids.length} episode record(s)`, true));
-      } catch (err) { handleError(err, format); }
-    });
-
-  cmd.command('split-movies <ids...>').description('Split merged movie versions back into separate records')
-    .option('-f, --format <format>', 'Output format')
-    .action(async (ids, options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        await client.splitMovieVersions(ids);
-        console.log(formatter.formatMessage(`Split ${ids.length} movie record(s)`, true));
-      } catch (err) { handleError(err, format); }
-    });
+  const pluginActions = [
+    ['merge-episodes', 'Merge', 'episode', 'mergeEpisodeVersions'],
+    ['merge-movies', 'Merge', 'movie', 'mergeMovieVersions'],
+    ['split-episodes', 'Split', 'episode', 'splitEpisodeVersions'],
+    ['split-movies', 'Split', 'movie', 'splitMovieVersions'],
+  ] as const;
+  for (const [name, action, media, method] of pluginActions) {
+    cmd.command(name)
+      .description(`${action} ${media} versions library-wide with the Merge Versions plugin`)
+      .option('-f, --format <format>', 'Output format')
+      .requiredOption('--confirm', 'Confirm the library-wide change')
+      .addHelpText('after', '\nRequires an installed compatible plugin and Jellyfin authentication.\nPlugin 12.0.1 requires elevated credentials.')
+      .allowExcessArguments(false)
+      .action(async (options) => {
+        const { client, format, formatter } = await createApiClient(options);
+        try {
+          await client[method](options.confirm);
+          console.log(formatter.formatMessage(`Library-wide ${media} ${action.toLowerCase()} completed`, true));
+        } catch (err) { handleError(err, format); }
+      });
+  }
 
   return cmd;
 }

@@ -10,6 +10,7 @@ import type {
 } from '../types/index.js';
 import { JellyfinExtensions } from './client-ext.js';
 import { buildQueryString } from './types.js';
+import { buildVideoHlsMasterUrl, type VideoHlsOptions } from './media.js';
 import { TvShowsApi } from './tvshows.js';
 import { PackagesApi, type PackageInfo } from './packages.js';
 import { ImagesApi, type ItemImageInfo } from './images.js';
@@ -1228,16 +1229,18 @@ export class JellyfinApiClient extends JellyfinExtensions {
    */
   getThumbUrl(itemId: string, params?: { maxWidth?: number; maxHeight?: number; tag?: string }): string { return `${this.getBackendUrl()}/Items/${itemId}/Images/Primary${buildQueryString(params as Record<string, unknown>)}`; }
   /**
-   * Retrieves or derives hls master playlist url without mutating Jellyfin state.
-   * @param itemId - The item id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.audioStreamIndex - The audio stream index value required by this operation.
-   * @param params.subtitleStreamIndex - The subtitle stream index value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
-   * @returns - The normalized string representation.
+   * Builds the 10.11 video HLS master URL.
+   * @param itemId - The video item ID and default media source ID.
+   * @param params - Playback query options.
+   * @param params.mediaSourceId - Override for an alternate media source.
+   * @param params.audioStreamIndex - The audio stream index.
+   * @param params.subtitleStreamIndex - The subtitle stream index.
+   * @param params.maxStreamingBitrate - Requested video bitrate in bits per second.
+   * @returns The playlist URL for an authenticated player.
    */
-  getHlsMasterPlaylistUrl(itemId: string, params?: { mediaSourceId?: string; audioStreamIndex?: number; subtitleStreamIndex?: number; maxStreamingBitrate?: number }): string { return `${this.getBackendUrl()}/Videos/${itemId}/master.m3u8${buildQueryString({ ...params, userId: this.userId })}`; }
+  getHlsMasterPlaylistUrl(itemId: string, params?: Omit<VideoHlsOptions, 'videoCodec' | 'audioCodec'>): string {
+    return buildVideoHlsMasterUrl(this.getBackendUrl(), itemId, this.userId, params);
+  }
   /**
    * Retrieves or derives item download url without mutating Jellyfin state.
    * @param itemId - The item id value required by this operation.
