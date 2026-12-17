@@ -51,16 +51,6 @@ export class LibraryApi extends ApiClientBase {
   }
 
   /**
-   * Performs the add media path operation through the typed Jellyfin API boundary.
-   * @param name - The name value required by this operation.
-   * @param path - The API, command, or filesystem path to process.
-   * @param options - Optional settings that refine the operation.
-   */
-  async addMediaPath(name: string, path: string, options?: LibraryOptions): Promise<void> {
-    await this.request<void>('POST', '/Library/VirtualFolders/Paths', { Name: name, Path: path }, options ? { LibraryOptions: options } : undefined);
-  }
-
-  /**
    * Performs the remove media path operation through the typed Jellyfin API boundary.
    * @param name - The name value required by this operation.
    * @param path - The API, command, or filesystem path to process.
