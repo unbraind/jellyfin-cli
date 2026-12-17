@@ -1224,7 +1224,7 @@ export class JellyfinApiClient extends JellyfinExtensions {
    * @param itemId - The item id value required by this operation.
    * @returns - The normalized string representation.
    */
-  getItemDownloadUrl(itemId: string): string { return `${this.getBackendUrl()}/Items/${itemId}/Download${buildQueryString({ api_key: this.apiKey } as Record<string, unknown>)}`; }
+  getItemDownloadUrl(itemId: string): string { return `${this.getBackendUrl()}/Items/${itemId}/Download${buildQueryString({ ApiKey: this.apiKey } as Record<string, unknown>)}`; }
   // Plugins
   /**
    * Retrieves or derives plugins without mutating Jellyfin state.

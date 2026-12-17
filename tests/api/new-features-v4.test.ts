@@ -253,7 +253,7 @@ describe('JellyfinApiClient - New Features v4', () => {
     it('should generate item download URL', () => {
       const url = client.getItemDownloadUrl('item1');
       expect(url).toContain('/Items/item1/Download');
-      expect(url).toContain('api_key=test-key');
+      expect(url).toContain('ApiKey=test-key');
     });
   });
 

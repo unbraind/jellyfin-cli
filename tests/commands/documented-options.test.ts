@@ -133,7 +133,9 @@ it('documents URL printer prerequisites and controller-specific query changes', 
   const program = createProgram();
   const apiReference = readFileSync('docs/api.md', 'utf8');
   for (const example of ['jf media item-file-url', 'jf items download-url']) {
-    expect(findCommand(program, example)?.helpInformation()).toContain('requires an API key or username and password');
+    const help = findCommand(program, example)?.helpInformation().replace(/\s+/g, ' ');
+    expect(help).toContain('requires an API key or username and password');
+    expect(help).toContain('ApiKey query credential');
   }
   for (const example of ['jf trickplay hls-url', 'jf trickplay tile-url']) {
     expect(findCommand(program, example)?.helpInformation()).toContain('authenticate when fetching it');
@@ -141,7 +143,7 @@ it('documents URL printer prerequisites and controller-specific query changes', 
   expect(findCommand(program, 'jf media kodi-strm-url')?.helpInformation()).toContain('requires a server that provides this route');
   expect(findCommand(program, 'jf media audio-stream-url')?.helpInformation()).toContain('direct streams only');
   expect(apiReference).toContain('URL printers never\ndiscover users');
-  expect(apiReference).toContain('The `api_key` spelling requires Jellyfin legacy authorization support.');
+  expect(apiReference).toContain('Jellyfin 10.11.11 and 12.4.0 accept `ApiKey` with legacy authorization disabled.');
   expect(apiReference).toContain('sets `videoBitRate`');
   expect(apiReference).toContain('sets `audioBitRate`');
   expect(apiReference).toContain('audio accepts `maxStreamingBitrate` and an optional configured `userId`');

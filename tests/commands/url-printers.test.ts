@@ -8,8 +8,8 @@ import { runCliInProcess } from '../utils/run-cli-in-process.js';
 
 const item = '11111111-1111-1111-1111-111111111111';
 const user = '22222222-2222-2222-2222-222222222222';
-const key = 'stub-key';
-const session = 'stub-session';
+const key = 'stub-key+&=';
+const session = 'stub-session+&=';
 const loginPath = '/Users/AuthenticateByName';
 
 const profiles = {
@@ -166,7 +166,7 @@ it.each(tokenCases)('only logs in for a missing token in $args', async ({ args, 
   expect(requests).toEqual([]);
   expect(withKey.code, withKey.stderr).toBe(0);
   expect(withKey.stderr).toBe('');
-  expect(JSON.parse(withKey.stdout)).toEqual({ url: serverUrl + path + '?api_key=' + key, ...itemData });
+  expect(JSON.parse(withKey.stdout)).toEqual({ url: serverUrl + path + '?ApiKey=stub-key%2B%26%3D', ...itemData });
 
   const withPassword = await runCli([...args, '--format', 'toon'], 'password');
   expect(requests).toEqual([
@@ -175,7 +175,7 @@ it.each(tokenCases)('only logs in for a missing token in $args', async ({ args, 
   expect(withPassword.code, withPassword.stderr).toBe(0);
   expect(withPassword.stderr).toBe('');
   expect(decode(withPassword.stdout)).toEqual({
-    type, data: { url: serverUrl + path + '?api_key=' + session, ...itemData },
+    type, data: { url: serverUrl + path + '?ApiKey=stub-session%2B%26%3D', ...itemData },
   });
 });
 

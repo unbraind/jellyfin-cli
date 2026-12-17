@@ -16,6 +16,7 @@ import { decode } from '@toon-format/toon';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { buildClientAuthorization } from '../../src/api/authorization.js';
 
 interface StoredConfig {
   serverUrl?: string;
@@ -74,7 +75,7 @@ async function checkReachable(): Promise<boolean> {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(`${SERVER_URL}/Health`, {
-        headers: { 'X-Emby-Token': API_KEY },
+        headers: { Authorization: buildClientAuthorization(API_KEY) },
         signal: AbortSignal.timeout(15000),
       });
       if (res.ok) return true;

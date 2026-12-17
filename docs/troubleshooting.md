@@ -462,7 +462,7 @@ jf system info --format raw
 
 ```bash
 # Set JELLYFIN_API_KEY in your shell before this request.
-curl -H "X-Emby-Token: ${JELLYFIN_API_KEY}" http://server:8096/System/Info
+curl -H "Authorization: MediaBrowser Token=\"${JELLYFIN_API_KEY}\"" http://server:8096/System/Info
 
 # Test health endpoint
 curl http://server:8096/health

@@ -286,7 +286,7 @@ describe('openapi utils', () => {
     expect(result.cachePath).toContain('jellyfin-openapi-10.11.11.json');
     expect(JSON.parse(readFileSync(result.cachePath!, 'utf-8'))).toEqual(officialDocument);
     expect(statSync(result.cachePath!).mode & 0o777).toBe(0o600);
-    expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ 'X-Emby-Token': 'test-key' });
+    expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ Authorization: expect.stringMatching(/^MediaBrowser .+, Token="test-key"$/) });
     expect(fetchMock.mock.calls[3]?.[1]?.headers).toBeUndefined();
     expect(fetchMock.mock.calls[4]?.[1]?.headers).toBeUndefined();
 

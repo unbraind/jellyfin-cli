@@ -23,6 +23,16 @@ This document provides detailed information about the Jellyfin CLI commands and 
 | `--read-only` | Block mutating commands |
 | `-h, --help` | Show help |
 
+## Authentication
+
+The CLI sends API keys and session tokens in the `Authorization: MediaBrowser`
+header with client and device metadata. Local OpenAPI probes can use a configured
+API key or obtain a session token when a protected endpoint challenges the probe.
+File and download URL printers use `ApiKey` in the query string. Both transports
+work with legacy authorization disabled in Jellyfin 10.11.11 and 12.4.0.
+[10.11.11 authorization parser](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Server.Implementations/Security/AuthorizationContext.cs#L84-L111)
+· [12.4.0 authorization parser](https://github.com/jellyfin/jellyfin/blob/v12.4/Jellyfin.Server.Implementations/Security/AuthorizationContext.cs#L84-L111)
+
 ## Output Types
 
 Every command outputs structured data with a `type` field. Use `jf schema <type>` to get the JSON schema for any output type.
@@ -2136,10 +2146,10 @@ Output type: `hls_audio_segment_url`
 
 ### media item-file-url
 
-Print a direct item file URL with an `api_key` query credential. The CLI uses
+Print a direct item file URL with an `ApiKey` query credential. The CLI uses
 the configured API key, or requires a username and password and sends one
 login request to obtain a token. Jellyfin derives the user from the credential.
-The `api_key` spelling requires Jellyfin legacy authorization support.
+Jellyfin 10.11.11 and 12.4.0 accept `ApiKey` with legacy authorization disabled.
 
 ```bash
 jf media item-file-url <itemId>
@@ -3730,10 +3740,10 @@ Output type: `items`
 
 ## items download-url
 
-Print an item download URL with an `api_key` query credential. The CLI uses
+Print an item download URL with an `ApiKey` query credential. The CLI uses
 the configured API key, or requires a username and password and sends one
-login request to obtain a token. The credential needs download permission
-and the server must support legacy authorization for the `api_key` spelling.
+login request to obtain a token. The credential needs download permission.
+Jellyfin 10.11.11 and 12.4.0 accept `ApiKey` with legacy authorization disabled.
 
 ```bash
 jf items download-url <itemId> [-f format]

@@ -201,7 +201,7 @@ export class JellyfinExtensions extends CoreApi {
    */
   getItemFileUrl(itemId: string): string {
     return `${this.getBackendUrl()}/Items/${itemId}/File${buildQueryString({
-      api_key: this.apiKey,
+      ApiKey: this.apiKey,
     })}`;
   }
 

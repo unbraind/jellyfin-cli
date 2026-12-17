@@ -7,6 +7,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { buildClientAuthorization } from '../api/authorization.js';
+import { CoreApi } from '../api/core-api.js';
 import type { JellyfinConfig } from '../types/index.js';
 import { getConfigDir } from './config.js';
 
@@ -90,9 +92,9 @@ function localPaths(endpointPath: string | undefined): string[] {
   return [...new Set([normalized, ...LOCAL_OPENAPI_PATHS].filter((path): path is string => Boolean(path)))];
 }
 
-async function fetchText(url: string, config: JellyfinConfig, authenticated: boolean): Promise<Response> {
+async function fetchText(url: string, config: JellyfinConfig, token?: string): Promise<Response> {
   return fetch(url, {
-    headers: authenticated && config.apiKey ? { 'X-Emby-Token': config.apiKey } : undefined,
+    headers: token ? { Authorization: buildClientAuthorization(token) } : undefined,
     signal: AbortSignal.timeout(Math.max(5000, Math.min(60000, config.timeout ?? 30000))),
   });
 }
@@ -100,7 +102,7 @@ async function fetchText(url: string, config: JellyfinConfig, authenticated: boo
 async function resolveServerVersion(config: JellyfinConfig, failures: string[]): Promise<string | undefined> {
   const path = '/System/Info/Public';
   try {
-    const response = await fetchText(`${config.serverUrl}${path}`, config, false);
+    const response = await fetchText(`${config.serverUrl}${path}`, config);
     if (!response.ok) {
       failures.push(`${path} => HTTP ${response.status}`);
       return undefined;
@@ -152,7 +154,7 @@ export async function fetchOfficialOpenApiDocument(
   }
 
   const officialUrl = `${OFFICIAL_OPENAPI_BASE}/jellyfin-openapi-${version}.json`;
-  const response = await fetchText(officialUrl, config, false);
+  const response = await fetchText(officialUrl, config);
   if (!response.ok) {
     throw new Error(`Official OpenAPI artifact unavailable for ${version}: HTTP ${response.status}`);
   }
@@ -199,9 +201,21 @@ export async function fetchOpenApiDocument(
 
   const failures: string[] = [];
   const candidates = localPaths(options.endpointPath);
+  let token = config.apiKey;
+  let attemptedLogin = false;
   for (const path of candidates) {
     try {
-      const response = await fetchText(`${config.serverUrl}${path}`, config, true);
+      const url = `${config.serverUrl}${path}`;
+      let response = await fetchText(url, config, token);
+      if ((response.status === 401 || response.status === 403) &&
+          !token && !attemptedLogin && config.username && config.password) {
+        attemptedLogin = true;
+        await response.body?.cancel();
+        const client = new CoreApi(config);
+        await client.authenticate(config.username, config.password);
+        token = client.getAccessToken();
+        response = await fetchText(url, config, token);
+      }
       if (!response.ok) {
         failures.push(`${path} => HTTP ${response.status}`);
         continue;
@@ -232,7 +246,7 @@ export async function fetchOpenApiDocument(
 
     const officialUrl = `${OFFICIAL_OPENAPI_BASE}/jellyfin-openapi-${version}.json`;
     try {
-      const response = await fetchText(officialUrl, config, false);
+      const response = await fetchText(officialUrl, config);
       if (!response.ok) {
         failures.push(`${officialUrl} => HTTP ${response.status}`);
       } else {

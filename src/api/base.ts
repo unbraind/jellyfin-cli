@@ -1,5 +1,5 @@
 import type { JellyfinConfig } from '../types/index.js';
-import packageJson from '../../package.json' with { type: 'json' };
+import { buildClientAuthorization } from './authorization.js';
 import { buildQueryString, JellyfinApiError } from './types.js';
 import {
   buildExplainRequestPayload,
@@ -24,13 +24,6 @@ export class ApiClientBase {
   protected apiKey?: string;
   protected userId?: string;
   protected timeout: number;
-
-  private readonly clientAuthorization = [
-    'MediaBrowser Client="jellyfin-cli"',
-    'Device="CLI"',
-    'DeviceId="jellyfin-cli"',
-    `Version="${packageJson.version}"`,
-  ].join(', ');
 
   /**
    * Creates an instance with the collaborators required by its runtime behavior.
@@ -73,6 +66,14 @@ export class ApiClientBase {
    */
   getBackendUrl(): string {
     return this.baseUrl;
+  }
+
+  /**
+   * Builds authorization for this request using the current API key or session token.
+   * @returns The MediaBrowser Authorization header value.
+   */
+  protected getAuthorization(): string {
+    return buildClientAuthorization(this.apiKey);
   }
 
   protected async request<T>(
@@ -248,14 +249,10 @@ export class ApiClientBase {
     const url = `${this.baseUrl}${path}${params ? buildQueryString(params) : ''}`;
     
     const headers: Record<string, string> = {
-      Authorization: this.clientAuthorization,
+      Authorization: this.getAuthorization(),
     };
     if (contentType) {
       headers['Content-Type'] = contentType;
-    }
-    
-    if (this.apiKey) {
-      headers['X-Emby-Token'] = this.apiKey;
     }
 
     const controller = new AbortController();
