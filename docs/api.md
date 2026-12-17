@@ -52,6 +52,11 @@ Common output types:
 
 Interactive setup wizard for configuring the CLI.
 
+Interrupting any setup prompt with Ctrl+C or closing stdin (Ctrl+D on an empty
+input line) reports `Setup cancelled.` to stderr in the selected output format
+and exits with status 130. Setup sends requests and saves settings only after
+the prompts complete.
+
 ### setup
 
 Configure the CLI with server URL and credentials.

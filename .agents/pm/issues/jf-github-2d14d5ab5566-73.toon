@@ -1,0 +1,42 @@
+id: jf-github-2d14d5ab5566-73
+title: Handle cancellation consistently in non-secret setup prompts
+description: "GH issue #73: https://github.com/unbraind/jellyfin-cli/issues/73 · author @unbraind · created 2026-10-02T19:16:26Z · updated 2026-10-02T19:16:26Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/jellyfin-cli#73","github_author:unbraind"
+created_at: "2026-10-02T19:16:26Z"
+updated_at: "2026-12-17T20:11:32.066Z"
+author: pm-github
+comments[9]{created_at,author,text}:
+  "2026-12-17T19:45:39.073Z",codex-agent,"Reproduced on main d1c7f6f in a real PTY with isolated settings. Node 22.23.4 and Bun 1.4.5 exited 1 at the server URL prompt on Ctrl+C and emitted AbortError. Plan: share one prompt and one cancellation handler across setup and its wizard alias, and defer all Jellyfin traffic until prompt collection completes."
+  "2026-12-17T19:50:55.059Z",codex-agent,"Node 22.23.4 and Bun 1.4.5 passed 32 cancellation cases each. Both wizard entry points cover Ctrl+C and Ctrl+D at all seven prompts, with separate process SIGINT and terminal hangup cases. Each asserts exit 130, exact JSON or TOON stderr, no settings write, and zero loopback requests. The shared post-command GitHub star prompt has a separate unresolved-promise defect tracked in GitHub #104."
+  "2026-12-17T19:55:21.555Z",codex-agent,"Behavioral revert proofs used disposable copies. Main setup restored: URL Ctrl+C exited 1 with AbortError on Node and Bun. Early discovery made auth-choice cancellation send GET /System/Info/Public. Removing the readline close listener made closed stdin exit 0. Removing the process SIGINT listener made the child terminate by signal. Omitting readline cleanup left raw mode enabled before process exit. Mutating the selected format or exit status failed the structured-output and status assertions. Swallowing a synthetic input failure returned 130 instead of propagating its error with exit 1. Adding a second authentication call failed all three password success session regressions."
+  "2026-12-17T19:55:24.952Z",codex-agent,The PTY parent checks the terminal flags when the device remains connected. A preload checks raw mode before runtime exit and exercises an unexpected stdin error for each entry point. The npm-installed and Bun-installed tarball each passed 32 cancellation cases and six credential cases using loopback only.
+  "2026-12-17T19:55:48.510Z",codex-agent,"An additional mutation that wrote a partial profile at cancellation failed the no-settings assertion. Restored source passed the PTY suite on Node and Bun: 32 cancellation cases, two unexpected input errors, and six credential cases per runtime. Targeted Node 22 Vitest and Bun each passed 60 tests. Bun skipped all 185 live E2E cases. Both linked pm commands passed. Typecheck, lint, version policy, file-length and changelog checks passed locally."
+  "2026-12-17T20:02:35.258Z",codex-agent,"Initial CI run 50144220513 failed both release jobs in the new PTY regression under Bun 1.3.11. The local pinned-runtime replay found that stdin emits end before readableEnded updates. Record that event before readline closes the hung-up terminal, and wait for the cancellation stderr write before exiting. Reverting the end listener on Bun 1.3.11 reintroduced exit 1 with a raw-mode error on PTY hangup. The restored pinned runtime passed all 32 cancellation and two input-error cases."
+  "2026-12-17T20:02:58.449Z",codex-agent,"In a disposable copy with a delayed stderr sink, reverting the wait reproduced an empty diagnostic at the URL prompt despite exit 130. Restoring it passed all 32 cancellation cases and both input-error cases on Bun 1.3.11. The targeted Node 22 and Bun 1.3.11 suites each passed 60 tests, all 185 live E2E cases were skipped, and both linked pm tests passed."
+  "2026-12-17T20:09:24.298Z",codex-agent,"The second CI run passed Bun Quality Gates. npm Compatibility exposed a separate native teardown assertion on Node 22.13.1. Exact-runtime reproduction: attach only stdin to a Unix PTY, read until the first prompt, then close the master while stdout and stderr stay redirected. Structured stderr is written before Node aborts in ResetStdio. Closing the already-detached stdin descriptor after EOF prevents native terminal restoration on the disconnected device. The prior source reproduced the failure. Upstream candidate: Node 22.13.1 ResetStdio asserts on tcsetattr failure after PTY hangup. Source: https://github.com/nodejs/node/blob/v22.13.1/src/node.cc#L695-L711."
+  "2026-12-17T20:11:26.333Z",codex-agent,"Node 22.13.1 npm-installed and Bun 1.3.11 Bun-installed artifacts each passed 32 cancellation cases, two unexpected input-error cases, and six credential cases. The previous commit reproduced the native Node assertion in the same fixture. Correct Node source lines for the upstream candidate: https://github.com/nodejs/node/blob/v22.13.1/src/node.cc#L743-L761."
+files[4]{path,scope}:
+  src/commands/setup.ts,project
+  tests/commands/setup-terminal.test.ts,project
+  tests/fixtures/setup-terminal-input.ts,project
+  tests/fixtures/setup-terminal.py,project
+tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  python3 tests/fixtures/setup-terminal.py --cancel node --import tsx src/cli.ts,project,100,codex-agent,"2026-12-17T19:50:35.799Z",local_mutation,fix/setup-prompt-cancel-1217
+  python3 tests/fixtures/setup-terminal.py --cancel bun src/cli.ts,project,100,codex-agent,"2026-12-17T19:50:45.021Z",local_mutation,fix/setup-prompt-cancel-1217
+docs[2]{path,scope}:
+  docs/api.md,project
+  docs/security.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-02T19:16:26Z"
+github_link_only: false
+github_number: 73
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-02T19:16:26Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/73"
+body: "## Confirmed behavior\nWith Node 24.19.0 and a real Unix PTY, start `jf setup` using an empty temporary configuration directory and press Ctrl+C at the first server-URL prompt. The process exits 1 with an AbortError diagnostic instead of a structured cancellation response. No real server or credentials are needed.\n\nThe current plain prompt branch uses readline/promises without a cancellation/cleanup boundary. Server URL, default output format and timeout prompts occur outside the authentication-prompt handler. Supported-runtime behavior should also be checked on Node 22 and Bun rather than inferred from Node 24.\n\n## Scope\nThis concerns non-secret setup prompts and predates the hidden-credential change in PR #71. That PR's documentation is being narrowed to the credential prompts it actually guarantees. This issue preserves the broader UX/agent-output follow-up instead of claiming it is already solved.\n\n## Expected / acceptance\n- Treat cancellation consistently across all setup prompts, preserving structured error formats and a documented nonzero exit status.\n- Restore terminal state on cancellation, EOF and errors.\n- Add PTY tests for URL, output-format, timeout, auth-choice and username prompts, including the wizard alias and supported runtimes.\n- Avoid saving partial configuration or initiating authentication after cancellation.\n\nRelated review: https://github.com/unbraind/jellyfin-cli/pull/71#discussion_r4168934877 . Searched open and closed issues/PRs for cancellation and AbortError; no matching standalone issue found."
