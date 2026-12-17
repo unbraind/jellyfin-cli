@@ -2,11 +2,13 @@ id: pm-github-2d14d5ab5566-90
 title: Audit authentication and user discovery in other URL builders
 description: "GH issue #90: https://github.com/unbraind/jellyfin-cli/issues/90 · author @unbraind · created 2026-12-17T15:49:40Z · updated 2026-12-17T15:49:40Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/jellyfin-cli#90","github_author:unbraind"
 created_at: "2026-12-17T15:49:40Z"
-updated_at: "2026-12-17T16:25:23.984Z"
+updated_at: "2026-12-17T16:34:37.729Z"
+closed_at: "2026-12-17T16:34:34.753Z"
+completed_at: "2026-12-17T16:33:10.000Z"
 author: pm-github
 comments[5]{created_at,author,text}:
   "2026-12-17T16:13:53.735Z",codex-agent,"Reproduced all seven commands against an isolated loopback stub. Every key-only invocation sent GET /Users, and every password invocation sent POST /Users/AuthenticateByName before emitting its URL. The audit includes the other URL-only commands sharing this initializer."
@@ -33,6 +35,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   npm exec --no -- vitest run --maxWorkers=2 tests/commands/url-printers.test.ts tests/commands/documented-options.test.ts tests/api/client-missing-lines.test.ts tests/api/submodules.test.ts,project,codex-agent,"2026-12-17T16:18:04.702Z",local_mutation,fix/url-printers-auth-1217
 docs[1]{path,scope}:
   docs/api.md,project
+close_reason: "Delivered by #93 \"fix(cli): avoid Jellyfin requests when printing URLs\" (merged as ebdea64). All required checks passed on the PR head 5fb442e. URL printers no longer send GET /Users or log in before printing; only item-file-url and items download-url log in once when no API key is configured, to obtain the token they embed. Query keys verified against the Jellyfin 10.11.11 controllers: video stream videoBitRate, audio stream audioBitRate, universal audio keeps userId and maxStreamingBitrate and drops audioStreamIndex, trickplay width only in the route path. The api_key query spelling stays until #70 (Jellyfin 12 auth)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T15:49:40Z"
