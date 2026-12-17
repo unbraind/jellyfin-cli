@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- bug: items apply-match sends no request body ([jf-github-2d14d5ab5566-79](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-79.toon))
+
 ## 2026.10.4 - 2026-10-04
 
 ### Fixed
