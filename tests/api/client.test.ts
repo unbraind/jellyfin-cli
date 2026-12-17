@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { JellyfinApiClient, JellyfinApiError } from '../../src/api/client.js';
+import { useTestFetch } from '../utils/fetch-scope.js';
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+useTestFetch(mockFetch);
 
 function createMockResponse(data: unknown, options: { ok?: boolean; status?: number; contentType?: string } = {}) {
   const { ok = true, status = 200, contentType = 'application/json' } = options;

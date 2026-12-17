@@ -71,10 +71,11 @@ const CLI_CMD: string[] = USE_COMPILED ? ['node', DIST_BIN] : ['bun', 'run', 'sr
 
 async function checkReachable(): Promise<boolean> {
   if (!HAS_AUTH) return false;
+  const probeFetch = process.versions.bun ? Bun.fetch : globalThis.fetch;
   // Retry up to 3 times — worker initialisation can be slow on first run.
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(`${SERVER_URL}/Health`, {
+      const res = await probeFetch(`${SERVER_URL}/Health`, {
         headers: { Authorization: buildClientAuthorization(API_KEY) },
         signal: AbortSignal.timeout(15000),
       });

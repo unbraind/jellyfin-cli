@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ImagesApi } from '../../src/api/images.js';
 import { PackagesApi } from '../../src/api/packages.js';
+import { useTestFetch } from '../utils/fetch-scope.js';
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+useTestFetch(mockFetch);
 
 function createMockResponse(data: unknown, options: { ok?: boolean; status?: number } = {}) {
   const { ok = true, status = 200 } = options;

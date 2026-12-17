@@ -8,6 +8,7 @@ import { JellyfinApiClient } from '../../src/api/client.js';
 import { LibraryApi } from '../../src/api/library.js';
 import { PlaylistsApi } from '../../src/api/playlists.js';
 import { runCliInProcess } from '../utils/run-cli-in-process.js';
+import { useLoopbackFetch } from '../utils/fetch-scope.js';
 
 type RecordedRequest = {
   method: string;
@@ -46,6 +47,8 @@ function getReadResponse(path: string) {
   if (path === '/LiveTv/Tuners/Discover') return [];
   return { Id: itemId, Name: 'Synthetic item', Items: [] };
 }
+
+useLoopbackFetch();
 
 beforeEach(async () => {
   requests.length = 0;

@@ -1,9 +1,9 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JellyfinApiClient } from '../../src/api/client.js';
+import { useTestFetch } from '../utils/fetch-scope.js';
 
 const mockFetch = vi.fn();
-const originalFetch = global.fetch;
-global.fetch = mockFetch;
+useTestFetch(mockFetch);
 
 function jsonResponse(data: unknown): Response {
   return new Response(JSON.stringify(data), {
@@ -18,10 +18,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
-});
-
-afterAll(() => {
-  global.fetch = originalFetch;
 });
 
 describe('Jellyfin 12 API compatibility', () => {
