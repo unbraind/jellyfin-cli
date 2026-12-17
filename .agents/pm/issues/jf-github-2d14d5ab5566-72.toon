@@ -1,0 +1,34 @@
+id: jf-github-2d14d5ab5566-72
+title: Avoid duplicate authentication requests during password setup
+description: "GH issue #72: https://github.com/unbraind/jellyfin-cli/issues/72 · author @unbraind · created 2026-10-02T18:41:58Z · updated 2026-10-02T18:41:58Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/jellyfin-cli#72","github_author:unbraind"
+created_at: "2026-10-02T18:41:58Z"
+updated_at: "2026-12-17T19:25:18.448Z"
+author: pm-github
+comments[5]{created_at,author,text}:
+  "2026-12-17T19:20:14.862Z",codex-agent,"Reproduced on main against a fresh loopback stub: one successful password setup exited 0, performed two POST /Users/AuthenticateByName calls, then looked up users with the second token. Reuse the client holding the first session for GET /Users and keep the existing config serialization."
+  "2026-12-17T19:23:26.192Z",codex-agent,"Behavioral revert kept the new tests and replaced only setup.ts with main. Three password successes failed with two logins and session-2 on GET /Users, while both rejection formats and the API-key compatibility case passed. Isolated mutations for a missing lookup token, wrong login/fallback ID, changed rejection text/status, unwanted API-key login, and persisted session token each failed their regression assertions. Live E2E skipped all 185 cases."
+  "2026-12-17T19:24:41.211Z",codex-agent,"Fixed source, npm exec from the local package tarball, and native bunx from that same tarball each passed six loopback cases. Four successful cases match main's settings.json byte for byte per consumer. Both rejected cases match main's stderr byte for byte and exit 1 without saving. The standalone linked regression supplies its own isolated config and loopback server. A separate local run confirmed all 185 live E2E cases skipped."
+  "2026-12-17T19:24:43.465Z",codex-agent,"Scope audit found the same duplicate login in config doctor and exact API get, mutate, and executing batch when local OpenAPI returns 401. Each was reproduced with two logins against a loopback stub. API inspect, dry-run batch, and setup validate each sent one login with the same stub. Outside-setup instances are tracked together in https://github.com/unbraind/jellyfin-cli/issues/101."
+  "2026-12-17T19:25:14.248Z",codex-agent,"Local targeted gates passed: Bun 83 passed and 185 live E2E skipped across 12 files, portable Vitest 83 passed across 11 files, and linked pm test 1 of 1 passed. Typecheck, lint, version policy, and the 163-file length check passed. The PR CI owns the full release and coverage gates."
+files[2]{path,scope}:
+  src/commands/setup.ts,project
+  tests/commands/setup-session.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  bun test --max-concurrency 2 tests/commands/setup-session.test.ts,project,codex-agent,"2026-12-17T19:24:39.169Z",local_mutation,fix/setup-single-auth-1217
+docs[1]{path,scope}:
+  docs/api.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-02T18:41:58Z"
+github_link_only: false
+github_number: 72
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-02T18:41:58Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/72"
+body: "## Observed behavior\nThe username/password setup flow authenticates twice before saving configuration. A synthetic loopback server records two POST requests to `/Users/AuthenticateByName` during one successful non-interactive `jf setup` invocation.\n\n## Evidence\nVerified with version 2026.8.8 and the current setup implementation in `src/commands/setup.ts`: one `authClient.authenticate(username, password)` call is followed by creation of `testClient`, then another `testClient.authenticate(username, password)` call. Reproduction used only a temporary config directory, a loopback mock server and fake credentials; it exited 0 and recorded two authentication calls.\n\n## Expected\nReuse one authenticated client/session for validation and subsequent user lookup. One setup attempt should authenticate once unless an explicit retry is warranted.\n\n## Impact / proposed optimization\nAvoid redundant network latency and avoid unnecessary server-side session/token creation or login audit events. Actual real-server token accumulation was not measured.\n\n## Acceptance criteria\n- Add a mock-server regression asserting exactly one authentication POST during successful password setup.\n- Preserve API-key setup, user-ID resolution, auth failure output and saved-config behavior.\n- Keep the terminal-echo fix in PR #71 independent.\n\nSearched open and closed issues/PRs for authentication/setup and duplicate-call wording; no matching report found."

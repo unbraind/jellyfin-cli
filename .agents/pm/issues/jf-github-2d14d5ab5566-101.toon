@@ -1,0 +1,21 @@
+id: jf-github-2d14d5ab5566-101
+title: Reuse password sessions across OpenAPI discovery and command execution
+description: "GH issue #101: https://github.com/unbraind/jellyfin-cli/issues/101 · author @unbraind · created 2026-12-17T19:24:06Z · updated 2026-12-17T19:24:24Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#101","github_author:unbraind"
+created_at: "2026-12-17T19:24:06Z"
+updated_at: "2026-12-17T19:24:33.283Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T19:24:06Z"
+github_link_only: false
+github_number: 101
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T19:24:24Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/101"
+body: "A password-configured invocation can create two Jellyfin sessions when the server requires authorization for the local OpenAPI document. This affects `jf config doctor`, `jf api get`, `jf api mutate` and executing `jf api batch`.\n\nA loopback stub returned 401 to an anonymous request for `/api-docs/openapi.json`, a distinct token for each successful `POST /Users/AuthenticateByName`, and the OpenAPI document after an authenticated retry. Each of the four commands exited 0 and sent two login POSTs. `jf api inspect` and `jf api batch --dry-run` sent one each.\n\n`config doctor` logs in to check credentials before independently asking `getOpenApiStats` for the document. Exact API execution fetches the schema before creating its own authenticated client. Both paths should reuse the session for same-origin requests. Keep the existing API-key path and keep credentials out of official OpenAPI fallback requests.\n\nUse loopback request-count regressions with isolated configuration to verify one password login when OpenAPI challenges, the same issued token for authenticated requests, and zero login POSTs with an API key. The setup wizard instance is tracked in #72."
