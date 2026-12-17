@@ -72,13 +72,14 @@ jf setup [options]
 | `--timeout <ms>` | Persist request timeout |
 | `-o, --output-format <format>` | Persist default output format |
 
-Username/password authentication sends Jellyfin's required `MediaBrowser`
-client-identification header to `/Users/AuthenticateByName`, unwraps the
-documented `AuthenticationResult`, and keeps the returned access token only in
-the running process unless setup is explicitly saving a profile. For CI and
-other ephemeral automation, prefer `JELLYFIN_USERNAME` and
-`JELLYFIN_PASSWORD`; avoid putting passwords on command lines or in tracked
-files. API keys remain the recommended non-interactive credential.
+Password setup sends one `POST /Users/AuthenticateByName` with Jellyfin's
+`MediaBrowser` client-identification header. The setup client then uses the
+returned token in the `Authorization` header for user lookup. The saved
+profile contains the configured credentials and resolved user ID. The session
+token stays in memory. For CI and other ephemeral automation, prefer
+`JELLYFIN_USERNAME` and `JELLYFIN_PASSWORD`. Avoid putting passwords on command
+lines or in tracked files. API keys remain the recommended non-interactive
+credential.
 
 ### setup wizard
 

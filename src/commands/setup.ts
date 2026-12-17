@@ -214,10 +214,10 @@ async function runSetup(thisCommand: Command, options: SetupCommandOptions): Pro
     }
   }
 
+  const setupClient = new JellyfinApiClient({ serverUrl, apiKey, userId });
   if (!apiKey && username && password) {
-    const authClient = new JellyfinApiClient({ serverUrl });
     try {
-      const user = await authClient.authenticate(username, password);
+      const user = await setupClient.authenticate(username, password);
       userId = user.Id ?? undefined;
       apiKey = undefined;
     } catch {
@@ -231,17 +231,8 @@ async function runSetup(thisCommand: Command, options: SetupCommandOptions): Pro
     process.exit(1);
   }
 
-  const testClient = new JellyfinApiClient({
-    serverUrl,
-    apiKey,
-    userId,
-  });
-  if (!apiKey && username && password) {
-    await testClient.authenticate(username, password);
-  }
-
   try {
-    const users = await testClient.getUsers();
+    const users = await setupClient.getUsers();
     if (!userId && users.length > 0) {
       const usernameLower = typeof username === 'string' ? username.toLowerCase() : undefined;
       const matchedUser = username ? users.find((u) => u.Name?.toLowerCase() === usernameLower) : undefined;
