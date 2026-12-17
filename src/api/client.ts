@@ -1182,15 +1182,15 @@ export class JellyfinApiClient extends JellyfinExtensions {
    */
   async remoteSearch(type: string, query: RemoteSearchQuery): Promise<RemoteSearchResult[]> { return this.request<RemoteSearchResult[]>('POST', `/Items/RemoteSearch/${type}`, undefined, query); }
   /**
-   * Implements apply search result for the typed Jellyfin CLI runtime.
-   * @param itemId - The item id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.searchProviderName - The search provider name value required by this operation.
-   * @param params.replaceAllImages - The replace all images value required by this operation.
-   * @param params.providerIds - The provider ids value required by this operation.
-   * @returns - The normalized string representation.
+   * Applies one result returned by a Jellyfin remote metadata search.
+   * @param itemId - The item whose metadata will be updated.
+   * @param result - The selected RemoteSearchResult sent as JSON.
+   * @param params - Optional query parameters.
+   * @param params.replaceAllImages - Whether Jellyfin should replace all images.
    */
-  async applySearchResult(itemId: string, params: { searchProviderName?: string; replaceAllImages?: boolean; providerIds?: Record<string, string> }): Promise<void> { await this.request<void>('POST', `/Items/RemoteSearch/Apply/${itemId}`, params); }
+  async applySearchResult(itemId: string, result: RemoteSearchResult, params?: { replaceAllImages?: boolean }): Promise<void> {
+    await this.request<void>('POST', `/Items/RemoteSearch/Apply/${itemId}`, params, result);
+  }
   // Streaming URLs
   /**
    * Retrieves or derives stream url without mutating Jellyfin state.

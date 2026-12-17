@@ -746,10 +746,14 @@ jf items identify <itemId> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--type <type>` | Item type override (Movie, Series, Episode, etc.) |
+| `--type <type>` | Item type override (Movie, Series, MusicAlbum, MusicArtist, Person, Trailer) |
 | `--name <name>` | Name override for search |
 | `--year <year>` | Production year override |
 | `--provider <name>` | Specific metadata provider |
+
+Each match includes a `result` field containing the complete Jellyfin
+`RemoteSearchResult` in JSON and TOON output. Select this field to apply the
+match.
 
 Output type: `identify_results`
 
@@ -758,14 +762,25 @@ Output type: `identify_results`
 Apply a remote metadata search result to an item.
 
 ```bash
-jf items apply-match <itemId> [options]
+jf items apply-match <itemId> --body-json <json> [--replace-images]
 ```
 
 | Option | Description |
 |--------|-------------|
-| `--provider <name>` | Metadata provider name |
-| `--replace-images` | Replace all images with provider images |
-| `--provider-ids <json>` | Provider IDs as JSON (e.g. '{"Tmdb":"12345"}') |
+| `--body-json <json>` | Required. The `result` object from one identify match, as JSON |
+| `--replace-images` | Explicitly request replacing all images. Omit to use the server default |
+
+Choose the match you want from the `identify` output. This example applies the
+first match:
+
+```bash
+jf items identify "$itemId" --format json > matches.json &&
+jq -e '.[0].result' matches.json > match.json &&
+jf items apply-match "$itemId" --body-json "$(cat match.json)"
+```
+
+Jellyfin reads the provider name and provider IDs from the selected result.
+The provider can be selected during `identify` with `--provider <name>`.
 
 Output type: `message`
 
@@ -3105,10 +3120,14 @@ jf items identify <itemId> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--type <type>` | Item type (Movie, Series, Episode, etc.) |
+| `--type <type>` | Item type (Movie, Series, MusicAlbum, MusicArtist, Person, Trailer) |
 | `--name <name>` | Override item name for search |
 | `--year <year>` | Override production year for search |
 | `--provider <name>` | Specific metadata provider |
+
+Each match includes a `result` field containing the complete Jellyfin
+`RemoteSearchResult` in JSON and TOON output. Select this field to apply the
+match.
 
 Output type: `identify_results`
 
@@ -3117,14 +3136,13 @@ Output type: `identify_results`
 Apply a remote metadata search result to an item.
 
 ```bash
-jf items apply-match <itemId> [options]
+jf items apply-match <itemId> --body-json <json> [--replace-images]
 ```
 
 | Option | Description |
 |--------|-------------|
-| `--provider <name>` | Metadata provider name |
-| `--replace-images` | Replace all images |
-| `--provider-ids <json>` | Provider IDs as JSON object |
+| `--body-json <json>` | Required. The `result` object from one identify match, as JSON |
+| `--replace-images` | Explicitly request replacing all images. Omit to use the server default |
 
 Output type: `message`
 
@@ -3652,7 +3670,7 @@ Output type: `user_data`
 Get the root virtual folder for the current user.
 
 ```bash
-jf items root [--user-id <id>] [-f format]
+jf items root [-f format]
 ```
 
 Output type: `item`
