@@ -6,8 +6,29 @@ status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#101","github_author:unbraind"
 created_at: "2026-12-17T19:24:06Z"
-updated_at: "2026-12-17T19:24:33.283Z"
+updated_at: "2026-12-17T21:19:34.324Z"
 author: pm-github
+comments[6]{created_at,author,text}:
+  "2026-12-17T21:08:01.768Z",codex-agent,Building a loopback reproduction before changing the implementation. The fresh checkout needed local pm settings before the existing imported item could be read.
+  "2026-12-17T21:08:57.526Z",codex-agent,"Baseline on main: doctor, get, mutate and executing batch exit 0 and log in twice in JSON and TOON, using session-2 on the second phase. Inspect and batch dry-run each log in once, and all six API-key checks pass with zero logins. Baseline Bun: 11 passed, 10 failed (including password fallback and rejected doctor password), 185 live E2E skipped."
+  "2026-12-17T21:14:14.097Z",codex-agent,"The command client remembers one password attempt, including rejection. Doctor passes it to OpenAPI stats, and exact API commands share it with discovery and execution. Inspect and batch dry-run keep lazy authentication. The official document fetch receives no authorization. Audited schema commands and setup validate: their current paths do not log in twice. The setup wizard was fixed by PR 102."
+  "2026-12-17T21:16:19.307Z",codex-agent,"Behavioral reverts in a disposable copy with tests unchanged: restoring main source failed 11 cases, including all eight JSON/TOON duplicate-login cases, password fallback, and both rejected-password paths. Forwarding the token to the official fallback failed both fallback auth cases. Dropping the API-key guard failed all three executing key cases. Omitting the token on the OpenAPI retry failed 10 password cases. Restored source passed 24 cases, with 185 live E2E cases skipped."
+  "2026-12-17T21:18:24.537Z",codex-agent,"The linked pm regression passed all 24 cases. Built and packed one local artifact and ran the same 24 cases through both npm exec and native bunx, with 185 live E2E cases skipped in each run. Targeted Node/Vitest passed 198 tests across 20 files. Typecheck, lint, version policy, file length, and tracked-file secret scan passed. No additional duplicate-login paths were found outside the commands covered here."
+  "2026-12-17T21:19:24.382Z",codex-agent,"Targeted Bun passed 198 tests across the same test files as portable Vitest, with all 185 live E2E cases skipped. The changelog generator and check made no change. CI will run the full release checks and coverage on the pushed head."
+files[9]{path,scope}:
+  src/api/core-api.ts,project
+  src/commands/api-batch.ts,project
+  src/commands/api.ts,project
+  src/commands/config-doctor.ts,project
+  src/commands/utils.ts,project
+  src/utils/openapi-source.ts,project
+  src/utils/openapi.ts,project
+  tests/commands/openapi-session.test.ts,project
+  tests/fixtures/openapi-loopback-fetch.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  bun test --max-concurrency 2 tests/commands/openapi-session.test.ts,project,codex-agent,"2026-12-17T21:16:04.631Z",local_mutation,fix/reuse-password-session-1217
+docs[1]{path,scope}:
+  docs/api.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T19:24:06Z"

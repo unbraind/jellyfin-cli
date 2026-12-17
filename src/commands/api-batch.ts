@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { Command } from 'commander';
+import { JellyfinApiClient } from '../api/client.js';
 import { JellyfinApiError } from '../api/types.js';
 import {
   parseApiBatchManifest,
@@ -116,8 +117,10 @@ export function attachApiBatchSubcommand(cmd: Command): void {
         if (!config.serverUrl) {
           throw new Error('No server URL configured. Use: jf config set --server <url>');
         }
+        const discoveryClient = new JellyfinApiClient(config);
         const source = await fetchOpenApiDocumentWithOptions(config, {
           endpointPath: options.endpoint,
+          client: discoveryClient,
         });
         const prepared = prepareApiBatch(source.document, requests);
         const preflight = prepared.map(preflightEntry);
@@ -131,7 +134,7 @@ export function attachApiBatchSubcommand(cmd: Command): void {
           return;
         }
 
-        const { client } = await createApiClient({ format, server: options.server });
+        const { client } = await createApiClient({ format }, 'request', { config, client: discoveryClient });
         const results: Record<string, unknown>[] = [];
         let totalBytes = 0;
         let failureCount = 0;
