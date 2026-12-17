@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-70
 title: "feat: support Jellyfin 12.0+'s auth method"
 description: "GH issue #70: https://github.com/unbraind/jellyfin-cli/issues/70 · author @qhadron · created 2026-09-11T02:15:06Z · updated 2026-12-13T22:47:35Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#70","github_author:qhadron"
 created_at: "2026-09-11T02:15:06Z"
-updated_at: "2026-12-17T16:53:26.435Z"
+updated_at: "2026-12-17T17:04:07.866Z"
+closed_at: "2026-12-17T17:04:01.893Z"
+completed_at: "2026-12-17T17:02:56.000Z"
 author: pm-github
 comments[6]{created_at,author,text}:
   "2026-12-17T16:39:16.773Z",codex-agent,Claimed issue #70. Reproducing legacy-only transport on an isolated loopback stub before changing production code. Comparing the tagged 10.11.11 and 12.4 authorization parsers.
@@ -42,6 +44,7 @@ tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   docs/api.md,project
   docs/troubleshooting.md,project
+close_reason: "Delivered by #95 \"fix(auth): support Jellyfin 12 API keys and session tokens\" (merged as 94f9576). All required checks passed on the PR head 6373f4a. Requests now carry the API key or session token as Token=\"...\" (URL-encoded) inside the Authorization: MediaBrowser header, keeping the client identity fields; URL printers embed ApiKey. Verified in Jellyfin AuthorizationContext.cs at v10.11.11 and v12.4: the MediaBrowser Token and the ApiKey query are always accepted, while X-Emby-Token and api_key need EnableLegacyAuthorization, so this works on both. Reported by qhadron, confirmed by loganfinney27 on Jellyfin 12.4.0."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-09-11T02:15:06Z"

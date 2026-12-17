@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- feat: support Jellyfin 12.0+'s auth method ([jf-github-2d14d5ab5566-70](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-70.toon))
+
 ### Fixed
 
 - Audit authentication and user discovery in other URL builders ([pm-github-2d14d5ab5566-90](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/pm-github-2d14d5ab5566-90.toon))
