@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-104
 title: Handle Ctrl+C and EOF in the post-command GitHub star prompt
 description: "GH issue #104: https://github.com/unbraind/jellyfin-cli/issues/104 · author @unbraind · created 2026-12-17T19:49:36Z · updated 2026-12-17T19:49:56Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#104","github_author:unbraind"
 created_at: "2026-12-17T19:49:36Z"
-updated_at: "2026-12-17T23:04:45.268Z"
+updated_at: "2026-12-17T23:16:29.329Z"
+closed_at: "2026-12-17T23:16:19.634Z"
+completed_at: "2026-12-17T23:14:48.000Z"
 author: pm-github
 comments[4]{created_at,author,text}:
   "2026-12-17T22:51:08.627Z",codex-agent,"Reproduced on main at 82821aa with Node 22.23.4 in a PTY. Ctrl+C left the hook completion marker absent despite exit 0, restored tty state at process exit, and only the three stub gh probes. Plan: follow the setup cancellation lifecycle, preserve the action result, and leave the preference cache unset on dismissal."
@@ -24,6 +26,7 @@ tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   bun test --max-concurrency=2 tests/commands/github-star-terminal.test.ts tests/utils/github-star.test.ts tests/commands/cli-github-star-hook.test.ts tests/e2e/cli.test.ts,project,codex-agent,"2026-12-17T22:56:12.950Z",local_mutation,fix/star-prompt-cancel-1217
 docs[1]{path,scope}:
   README.md,project
+close_reason: "Delivered by #109 \"fix(cli): dismiss the GitHub star prompt on interrupt or EOF\" (merged as 3425483). All required checks passed on the PR head 33ee98d. The optional post-command GitHub star prompt (src/utils/github-star.ts) now uses readline/promises with an AbortController: Ctrl+C, Ctrl+D on an empty line and stdin close dismiss it, settle the prompt, restore the terminal mode and keep the command's own output and exit status. A dismissal sends no star request and is not remembered, so the prompt can ask again later; explicit answers are still remembered and Enter still accepts the default. PTY tests on Node 22 and Bun use a stub gh first on PATH; restoring main fails all three dismissal cases on both runtimes. The owner's real star state for unbraind/jellyfin-cli was verified unchanged (read-only GET, 404 before and after)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T19:49:36Z"
