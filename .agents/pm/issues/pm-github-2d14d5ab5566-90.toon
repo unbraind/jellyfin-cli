@@ -6,8 +6,33 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/jellyfin-cli#90","github_author:unbraind"
 created_at: "2026-12-17T15:49:40Z"
-updated_at: "2026-12-17T15:49:54.353Z"
+updated_at: "2026-12-17T16:25:23.984Z"
 author: pm-github
+comments[5]{created_at,author,text}:
+  "2026-12-17T16:13:53.735Z",codex-agent,"Reproduced all seven commands against an isolated loopback stub. Every key-only invocation sent GET /Users, and every password invocation sent POST /Users/AuthenticateByName before emitting its URL. The audit includes the other URL-only commands sharing this initializer."
+  "2026-12-17T16:17:19.111Z",codex-agent,"Jellyfin 10.11.11 controllers and stable 12.4.0 OpenAPI agree that only file and download printers need a token embedded in the current URL format. Other printers use configuration alone, including universal audio with its optional configured userId. File and download reuse a configured key or perform one password login when needed. Both retain the legacy api_key spelling. The Kodi path is absent from both contracts and is preserved for compatible servers."
+  "2026-12-17T16:24:19.411Z",codex-agent,"Behavioral reverts in a disposable copy failed the URL and docs regressions independently. Failure counts by change: shared auth selection 4, media command wiring/help 11, trickplay wiring/help 3, item wiring 4, download wiring/help 3, splashscreen wiring 1, image wiring 7, trickplay width query 1, API docs 1, password token fallback 4. After consolidating the four direct stream routes, independently reverting their query builder failed 6 tests, and reverting the universal audio query, item-file query, or subtitle query each failed 1. Restored source passed 35/35."
+  "2026-12-17T16:24:29.032Z",codex-agent,Targeted Vitest passed 707 tests across 26 files. Bun passed 707 with 185 unconfigured live E2E cases skipped across 27 files. The linked pm command passed 78 across 4 files. All Jellyfin traffic was confined to isolated loopback stubs.
+  "2026-12-17T16:25:16.114Z",codex-agent,"One tarball passed 49 invocations through npm exec and 49 through native Bun bunx, covering exact URL strings, JSON/TOON payloads, and loopback request counts. Packed SHA-256 576059820fcba2f8bfa8e0d555e59925408801b4658ff7a52f41252147c00915. Typecheck, lint, version, file length, and tracked/history privacy passed. Coverage and full release checks are delegated to exact-head CI."
+files[14]{path,scope}:
+  src/api/client-ext.ts,project
+  src/api/client.ts,project
+  src/api/trickplay.ts,project
+  src/commands/branding.ts,project
+  src/commands/images.ts,project
+  src/commands/items-metadata.ts,project
+  src/commands/items.ts,project
+  src/commands/media-urls.ts,project
+  src/commands/trickplay.ts,project
+  src/commands/utils.ts,project
+  tests/api/client-missing-lines.test.ts,project
+  tests/api/submodules.test.ts,project
+  tests/commands/documented-options.test.ts,project
+  tests/commands/url-printers.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm exec --no -- vitest run --maxWorkers=2 tests/commands/url-printers.test.ts tests/commands/documented-options.test.ts tests/api/client-missing-lines.test.ts tests/api/submodules.test.ts,project,codex-agent,"2026-12-17T16:18:04.702Z",local_mutation,fix/url-printers-auth-1217
+docs[1]{path,scope}:
+  docs/api.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T15:49:40Z"

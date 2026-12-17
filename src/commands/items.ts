@@ -201,7 +201,7 @@ export function createItemsCommand(): Command {
     .option('--media-source <id>', 'Media source ID').option('--audio-stream <index>', 'Audio stream index')
     .option('--subtitle-stream <index>', 'Subtitle stream index').option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getStreamUrl(itemId, {
           mediaSourceId: options.mediaSource,
@@ -217,7 +217,7 @@ export function createItemsCommand(): Command {
     .option('--media-source <id>', 'Media source ID').option('--audio-stream <index>', 'Audio stream index')
     .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getAudioStreamUrl(itemId, {
           mediaSourceId: options.mediaSource,
@@ -231,7 +231,7 @@ export function createItemsCommand(): Command {
   cmd.command('image-url <itemId>').description('Get image URL for item').option('-f, --format <format>', 'Output format')
     .option('--max-width <pixels>', 'Max width').option('--max-height <pixels>', 'Max height')
     .action(async (itemId, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getThumbUrl(itemId, {
           maxWidth: options.maxWidth ? parseInt(options.maxWidth, 10) : undefined,
@@ -244,7 +244,7 @@ export function createItemsCommand(): Command {
   cmd.command('subtitle-url <itemId> <mediaSourceId> <streamIndex>').description('Get subtitle URL').option('-f, --format <format>', 'Output format')
     .option('--format-type <format>', 'Subtitle format (srt, vtt, ass)', 'srt')
     .action(async (itemId, mediaSourceId, streamIndex, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getSubtitleUrl(itemId, mediaSourceId, parseInt(streamIndex, 10), options.formatType);
         console.log(formatToon({ url, item_id: itemId, stream_index: streamIndex }, format, 'subtitle_url'));

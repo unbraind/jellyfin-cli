@@ -11,11 +11,11 @@ export function createTrickplayCommand(): Command {
 
   cmd
     .command('hls-url <itemId> <width>')
-    .description('Get trickplay HLS playlist URL')
+    .description('Print a trickplay HLS playlist URL (authenticate when fetching it)')
     .option('-f, --format <format>', 'Output format')
     .option('--media-source <id>', 'Media source ID')
     .action(async (itemId, width, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getTrickplayHlsPlaylistUrl(itemId, parseInt(width, 10), {
           mediaSourceId: options.mediaSource,
@@ -28,11 +28,11 @@ export function createTrickplayCommand(): Command {
 
   cmd
     .command('tile-url <itemId> <width> <index>')
-    .description('Get trickplay tile image URL')
+    .description('Print a trickplay tile image URL (authenticate when fetching it)')
     .option('-f, --format <format>', 'Output format')
     .option('--media-source <id>', 'Media source ID')
     .action(async (itemId, width, index, options) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getTrickplayTileImageUrl(itemId, parseInt(width, 10), parseInt(index, 10), {
           mediaSourceId: options.mediaSource,

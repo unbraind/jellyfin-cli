@@ -131,10 +131,10 @@ export function addMetadataCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('download-url <itemId>').description('Get direct download URL for an item')
+  cmd.command('download-url <itemId>').description('Print an item download URL (requires an API key or username and password)')
     .option('-f, --format <format>', 'Output format')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url-with-token');
       try {
         const url = client.getItemDownloadUrl(itemId);
         console.log(formatter.formatToon({ url, item_id: itemId }, 'download_url'));
