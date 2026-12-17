@@ -108,6 +108,7 @@ export class JellyfinExtensions extends CoreApi {
   ): string {
     return `${this.getBackendUrl()}/Audio/${itemId}/master.m3u8${buildQueryString({
       ...params,
+      mediaSourceId: params?.mediaSourceId ?? itemId,
       userId: this.userId,
     })}`;
   }
@@ -135,19 +136,14 @@ export class JellyfinExtensions extends CoreApi {
    * Retrieves or derives legacy hls video playlist url without mutating Jellyfin state.
    * @param itemId - The item id value required by this operation.
    * @param playlistId - The playlist id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
    * @returns - The normalized string representation.
    */
   getLegacyHlsVideoPlaylistUrl(
     itemId: string,
     playlistId: string,
-    params?: { mediaSourceId?: string; maxStreamingBitrate?: number },
   ): string {
     const encodedPlaylistId = encodeURIComponent(playlistId);
     return `${this.getBackendUrl()}/Videos/${itemId}/hls/${encodedPlaylistId}/stream.m3u8${buildQueryString({
-      ...params,
       userId: this.userId,
     })}`;
   }
@@ -156,19 +152,14 @@ export class JellyfinExtensions extends CoreApi {
    * Retrieves or derives legacy hls audio segment url without mutating Jellyfin state.
    * @param itemId - The item id value required by this operation.
    * @param segmentId - The segment id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
    * @returns - The normalized string representation.
    */
   getLegacyHlsAudioSegmentUrl(
     itemId: string,
     segmentId: string,
-    params?: { mediaSourceId?: string; maxStreamingBitrate?: number },
   ): string {
     const encodedSegmentId = encodeURIComponent(segmentId);
     return `${this.getBackendUrl()}/Audio/${itemId}/hls/${encodedSegmentId}/stream.mp3${buildQueryString({
-      ...params,
       userId: this.userId,
     })}`;
   }
@@ -216,25 +207,37 @@ export class JellyfinExtensions extends CoreApi {
    */
   async mergeVideoVersions(ids: string[]): Promise<void> { await this.request<void>('POST', '/Videos/MergeVersions', { ids: ids.join(',') }); }
   /**
-   * Implements merge episode versions for the typed Jellyfin CLI runtime.
-   * @param ids - The ids value required by this operation.
+   * Merge episode versions across the library using the Merge Versions plugin.
+   * @param confirm - Explicit consent to change the whole library.
    */
-  async mergeEpisodeVersions(ids: string[]): Promise<void> { await this.request<void>('POST', '/MergeVersions/MergeEpisodes', undefined, { Ids: ids }); }
+  async mergeEpisodeVersions(confirm: true): Promise<void> { await this.runMergeVersionsAction('MergeEpisodes', confirm); }
   /**
-   * Implements merge movie versions for the typed Jellyfin CLI runtime.
-   * @param ids - The ids value required by this operation.
+   * Merge movie versions across the library using the Merge Versions plugin.
+   * @param confirm - Explicit consent to change the whole library.
    */
-  async mergeMovieVersions(ids: string[]): Promise<void> { await this.request<void>('POST', '/MergeVersions/MergeMovies', undefined, { Ids: ids }); }
+  async mergeMovieVersions(confirm: true): Promise<void> { await this.runMergeVersionsAction('MergeMovies', confirm); }
   /**
-   * Implements split episode versions for the typed Jellyfin CLI runtime.
-   * @param ids - The ids value required by this operation.
+   * Split episode versions across the library using the Merge Versions plugin.
+   * @param confirm - Explicit consent to change the whole library.
    */
-  async splitEpisodeVersions(ids: string[]): Promise<void> { await this.request<void>('POST', '/MergeVersions/SplitEpisodes', undefined, { Ids: ids }); }
+  async splitEpisodeVersions(confirm: true): Promise<void> { await this.runMergeVersionsAction('SplitEpisodes', confirm); }
   /**
-   * Implements split movie versions for the typed Jellyfin CLI runtime.
-   * @param ids - The ids value required by this operation.
+   * Split movie versions across the library using the Merge Versions plugin.
+   * @param confirm - Explicit consent to change the whole library.
    */
-  async splitMovieVersions(ids: string[]): Promise<void> { await this.request<void>('POST', '/MergeVersions/SplitMovies', undefined, { Ids: ids }); }
+  async splitMovieVersions(confirm: true): Promise<void> { await this.runMergeVersionsAction('SplitMovies', confirm); }
+  /**
+   * Sends a confirmed, bodyless request to the Merge Versions plugin.
+   * @param action - A parameterless plugin action.
+   * @param confirm - Explicit consent to change the whole library.
+   */
+  private async runMergeVersionsAction(
+    action: 'MergeEpisodes' | 'MergeMovies' | 'SplitEpisodes' | 'SplitMovies',
+    confirm: true,
+  ): Promise<void> {
+    if (confirm !== true) throw new Error('Merge Versions requires confirmation of the library-wide change');
+    await this.request<void>('POST', `/MergeVersions/${action}`);
+  }
   /**
    * Performs the delete alternate sources operation through the typed Jellyfin API boundary.
    * @param itemId - The item id value required by this operation.

@@ -34,13 +34,14 @@ export type CommandOutputFormatter = Omit<typeof toon, 'toon'>;
  * @param options.format - The requested machine-readable or human-readable output format.
  * @param options.server - The server value required by this operation.
  * @param options.explain - The explain value required by this operation.
+ * @param purpose - Whether the command sends a request or only builds a URL.
  * @returns - The typed create api client result.
  */
 export async function createApiClient(options: {
   format?: string;
   server?: string;
   explain?: boolean | string;
-}): Promise<ClientResult> {
+}, purpose: 'request' | 'url' = 'request'): Promise<ClientResult> {
   if (isExplainModeEnabled(options.explain, process.env[EXPLAIN_ENV_KEY])) {
     process.env[EXPLAIN_ENV_KEY] = '1';
   }
@@ -59,7 +60,7 @@ export async function createApiClient(options: {
     process.exit(1);
   }
 
-  if (!config.apiKey && !config.username) {
+  if (purpose === 'request' && !config.apiKey && !config.username) {
     console.error(
       formatError(
         'No API key or username configured. Use: jf config set --api-key <key> or --username <user>',
@@ -70,6 +71,10 @@ export async function createApiClient(options: {
   }
 
   const client = new JellyfinApiClient(config);
+
+  if (purpose === 'url') {
+    return { client, format, formatter: createCommandOutputFormatter(format), config };
+  }
 
   if (!config.apiKey && config.username && config.password) {
     try {

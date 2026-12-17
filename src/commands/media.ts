@@ -207,14 +207,14 @@ export function createMediaCommand(): Command {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('hls-url <itemId>').description('Get HLS master playlist URL')
+  cmd.command('hls-url <itemId>').description('Print a video HLS master URL (Jellyfin 10.11 compatibility)')
     .option('-f, --format <format>', 'Output format')
-    .option('--media-source <id>', 'Media source ID')
+    .option('--media-source <id>', 'Media source ID (defaults to the item ID)')
     .option('--audio-stream <index>', 'Audio stream index')
     .option('--subtitle-stream <index>', 'Subtitle stream index')
-    .option('--max-bitrate <bps>', 'Max streaming bitrate')
+    .option('--max-bitrate <bps>', 'Requested video bitrate (bps)')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = client.getHlsMasterPlaylistUrl(itemId, {
           mediaSourceId: options.mediaSource,

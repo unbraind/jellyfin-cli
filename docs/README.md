@@ -388,13 +388,13 @@ Notes:
 | `jf images user <userId>` | Get user profile image URL |
 | `jf media segments <itemId>` | Get media segments |
 | `jf media remote-images <itemId>` | List available remote images |
-| `jf media hls-url <itemId>` | Get HLS master playlist URL |
+| `jf media hls-url <itemId>` | Print a video HLS master URL (10.11 compatibility) |
 | `jf media video-stream-url <itemId>` | Get direct video stream URL |
 | `jf media audio-stream-url <itemId>` | Get direct audio stream URL |
-| `jf media audio-hls-master-url <itemId>` | Get HLS audio master playlist URL |
-| `jf media audio-hls-variant-url <itemId>` | Get HLS audio variant playlist URL |
-| `jf media hls-legacy-url <itemId> <playlistId>` | Get legacy HLS video playlist URL |
-| `jf media hls-audio-segment-url <itemId> <segmentId>` | Get legacy HLS audio segment URL |
+| `jf media audio-hls-master-url <itemId>` | Print an audio HLS master URL (10.11 compatibility) |
+| `jf media audio-hls-variant-url <itemId>` | Print an audio HLS variant URL (10.11 compatibility) |
+| `jf media hls-legacy-url <itemId> <playlistId>` | Print the historical video HLS URL (10.11.11 rejects it) |
+| `jf media hls-audio-segment-url <itemId> <segmentId>` | Print an existing legacy MP3 segment URL (10.11 compatibility) |
 | `jf media item-file-url <itemId>` | Get direct item file URL |
 | `jf media kodi-strm-url <type> <id>` | Get Kodi `.strm` URL |
 | `jf media branding-css-url` | Get static branding CSS URL |
@@ -419,10 +419,10 @@ Notes:
 |---------|-------------|
 | `jf videos parts <itemId>` | List video parts/versions |
 | `jf videos merge-versions <ids...>` | Merge video versions |
-| `jf videos merge-episodes <ids...>` | Merge episode versions |
-| `jf videos merge-movies <ids...>` | Merge movie versions |
-| `jf videos split-episodes <ids...>` | Split episode versions |
-| `jf videos split-movies <ids...>` | Split movie versions |
+| `jf videos merge-episodes --confirm` | Merge episode versions library-wide (Merge Versions plugin) |
+| `jf videos merge-movies --confirm` | Merge movie versions library-wide (Merge Versions plugin) |
+| `jf videos split-episodes --confirm` | Split episode versions library-wide (Merge Versions plugin) |
+| `jf videos split-movies --confirm` | Split movie versions library-wide (Merge Versions plugin) |
 | `jf videos delete-alternates <id>` | Delete alternate sources |
 | `jf videos cancel-transcoding --device <id> --play-session-id <id>` | Cancel one playback transcode on Jellyfin 10.11 |
 

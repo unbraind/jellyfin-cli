@@ -150,37 +150,37 @@ describe('JellyfinApiClient - New Features v5', () => {
   describe('Videos - Merge/Split', () => {
     it('should merge episode versions', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.mergeEpisodeVersions(['ep1', 'ep2']);
+      await client.mergeEpisodeVersions(true);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/MergeVersions/MergeEpisodes'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: undefined })
       );
     });
 
     it('should merge movie versions', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.mergeMovieVersions(['mov1', 'mov2']);
+      await client.mergeMovieVersions(true);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/MergeVersions/MergeMovies'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: undefined })
       );
     });
 
     it('should split episode versions', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.splitEpisodeVersions(['ep1']);
+      await client.splitEpisodeVersions(true);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/MergeVersions/SplitEpisodes'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: undefined })
       );
     });
 
     it('should split movie versions', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.splitMovieVersions(['mov1']);
+      await client.splitMovieVersions(true);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/MergeVersions/SplitMovies'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: undefined })
       );
     });
   });

@@ -6,6 +6,31 @@ status: open
 priority: 2
 tags[1]: "gh:unbraind/jellyfin-cli#87"
 created_at: "2026-12-17T15:25:06.072Z"
-updated_at: "2026-12-17T15:25:06.072Z"
+updated_at: "2026-12-17T15:50:40.546Z"
 author: codex-agent
+comments[5]{created_at,author,text}:
+  "2026-12-17T15:41:13.007Z",codex-agent,"Reproduced on main using an isolated loopback stub. All four commands posted an Ids JSON body and reported a count. Pinned plugin controllers expose four parameterless POSTs. The 10.11.11 master builders omitted required mediaSourceId without an option, and the video bitrate query was ignored. The legacy video handler is registered but rejects the .m3u8 extension. The saved configuration already passes through unchanged. Plan: require whole-library confirmation, match the HLS controller inputs and document route availability, remove the stale named property while preserving configuration payloads."
+  "2026-12-17T15:50:26.788Z",codex-agent,"Pinned source matches: plugin tags 10.11.0.1 and 12.0.0 require authentication; 12.0.1 requires elevation and uses the caller principal. All four POST methods are parameterless. Null is the progress reporter, and the manager queries the library. Verified the three dynamic and two legacy HLS routes against Jellyfin v10.11.11 and the official stable schema (12.4.0, SHA-256 02a6064916b7e08f1f1d8d7ffc1fb1c7623df0e378729fcd7fd353766868036e). The latter omits all five. Both configuration sources omit MetadataNetworkPath. The 10.11.11 POST replaces configuration, so help and docs now require the full JSON object and the CLI forwards unknown fields."
+  "2026-12-17T15:50:29.172Z",codex-agent,"Independent behavioral reverts in a disposable copy failed as expected: CLI confirmation (4), SDK confirmation (4), plugin POST body (4), video master query (2), audio master source (1), URL-mode user discovery (1), legacy video and audio URL paths (1 each), legacy route help (1), stale config type field (1), dropping a legacy JSON field (1), plugin docs (1), and config help (1). Restored contract and documentation tests passed 22/22."
+  "2026-12-17T15:50:32.053Z",codex-agent,"Upstream candidate: Jellyfin 10.11.11 GetHlsPlaylistLegacy registers GET /Videos/{itemId}/hls/{playlistId}/stream.m3u8, appends the request extension to playlistId, and rejects .m3u8 with HTTP 400. Source: https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/HlsSegmentController.cs#L81-L98. Kept the historical formatter and documented the rejection. Follow-up #90 records seven other URL printers that initiate user discovery in a loopback reproduction."
+  "2026-12-17T15:50:34.610Z",codex-agent,"Targeted portable tests: 637 passed in 26 files. Bun: 637 passed in 27 files, 185 live E2E cases skipped with no Jellyfin credentials. Linked pm test: 57 passed in three files, one linked command passed. The same packed tarball passed 24 synthetic invocations via npm exec and 24 via native Bun bunx, covering all four protected plugin operations, all five URL formats, and config GET to stdin replacement. Typecheck, lint, version policy, file length, and the repository changelog generator/check passed locally. Coverage and full release gates are delegated to exact-head CI."
+files[12]{path,scope}:
+  src/api/client-ext.ts,project
+  src/api/client.ts,project
+  src/api/media.ts,project
+  src/commands/media-urls.ts,project
+  src/commands/media.ts,project
+  src/commands/system.ts,project
+  src/commands/utils.ts,project
+  src/commands/videos.ts,project
+  src/types/server.ts,project
+  tests/api/new-features-v5.test.ts,project
+  tests/commands/documented-options.test.ts,project
+  tests/commands/plugin-hls-config.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/plugin-hls-config.test.ts tests/commands/documented-options.test.ts tests/api/new-features-v5.test.ts",project,codex-agent,"2026-12-17T15:47:33.616Z",local_mutation,fix/plugin-hls-config-1217
+docs[3]{path,scope}:
+  docs/api.md,project
+  docs/README.md,project
+  README.md,project
 body: "The core API audit in #84 found separate contracts that need their own review.\n\n- **Merge Versions plugin.** The four `videos merge-episodes`, `merge-movies`, `split-episodes`, and `split-movies` actions send `{ \"Ids\": [...] }` and describe an item-scoped operation. The [plugin controller](https://github.com/danieladov/jellyfin-plugin-mergeversions/blob/master/Jellyfin.Plugin.MergeVersions/Api/MergeVersionsController.cs) exposes parameterless handlers that call the manager with a null item filter. Verify supported plugin versions and make the scope and prerequisites explicit. A source comparison or loopback stub can reproduce the mismatch without running those actions on a server.\n- **Media URL builders.** The core OpenAPI in Jellyfin 12.4.0 omits the HLS master URL and legacy HLS URL shapes emitted by `src/api/client.ts` and `src/api/client-ext.ts`. The [10.11.11 HLS controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/HlsSegmentController.cs) still implements the legacy playlist shape. Verify compatibility per server version for the URL-generation commands, which do not execute the generated URL.\n- **Server configuration.** `src/types/server.ts` still declares `MetadataNetworkPath`. The [stable OpenAPI ServerConfiguration schema](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json) omits it. Check the server configuration workflow and its treatment of older saved configurations.\n\nKeep verification at the relevant plugin, media URL, and configuration boundaries. The #84 change covers the core request workflows for transcode cancellation, Live TV recordings, library paths, and playlists."

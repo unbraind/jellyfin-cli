@@ -26,7 +26,6 @@ export interface ServerConfiguration {
   LogAllQueryTimes?: boolean;
   EnableCaseSensitiveItemIds?: boolean;
   MetadataPath?: string | null;
-  MetadataNetworkPath?: string | null;
   PreferredMetadataLanguage?: string | null;
   MetadataCountryCode?: string | null;
   SortRemoveCharacters?: string[] | null;
