@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-79
 title: "bug: items apply-match sends no request body"
 description: "GH issue #79: https://github.com/unbraind/jellyfin-cli/issues/79 · author @loganfinney27 · created 2026-12-13T22:47:36Z · updated 2026-12-13T23:31:26Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/jellyfin-cli#79","github_author:loganfinney27"
 created_at: "2026-12-13T22:47:36Z"
-updated_at: "2026-12-17T13:28:57.211Z"
+updated_at: "2026-12-17T13:49:49.777Z"
+closed_at: "2026-12-17T13:49:36.211Z"
+completed_at: "2026-12-17T13:49:36.211Z"
 author: pm-github
 comments[4]{created_at,author,text}:
   "2026-12-17T13:25:08.033Z",codex-agent,"Reproduced from the npm 2026.10.4 tarball with its reported SHA-256. A loopback stub received POST /Items/RemoteSearch/Apply/{itemId}, searchProviderName=TheMovieDb and replaceAllImages=true, Content-Type application/json, and zero body bytes. The stub returned 400; the CLI exited 1. Jellyfin 12.4.0 OpenAPI requires a RemoteSearchResult JSON body and lists replaceAllImages as the sole query parameter. Preserve identify summary fields and expose the complete selected result for apply-match --body-json."
@@ -25,6 +27,7 @@ tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   docs/api.md,project
   docs/README.md,project
+close_reason: "Delivered by #81 \"fix(items): send selected remote metadata match as JSON\" (merged as cd6d7cb). Checks successful at the PR head 8c0c0ab: Analyze (actions), Analyze (javascript-typescript), CodeQL, CodeRabbit, Commit Subject Style, Quality Gates, Secret Scanning (Tracked + History), Semantic PR Title, npm Compatibility. Remaining documented-option mismatches are tracked in #80."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-13T22:47:36Z"
