@@ -140,19 +140,6 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
       }
     });
 
-  cmd.command('recording-groups')
-    .description('List Live TV recording groups')
-    .option('-f, --format <format>', 'Output format')
-    .action(async (options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        const result = await client.getLiveTvRecordingGroups();
-        console.log(formatter.formatItems(result.Items ?? []));
-      } catch (err) {
-        handleError(err, format);
-      }
-    });
-
   cmd.command('recording <id>')
     .description('Get Live TV recording by ID')
     .option('-f, --format <format>', 'Output format')

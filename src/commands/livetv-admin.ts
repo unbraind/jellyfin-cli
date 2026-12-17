@@ -9,21 +9,6 @@ export function createLivetvAdminCommand(): Command {
   const cmd = new Command('livetv-admin');
   cmd.description('Live TV administrative commands (tuners, providers, timers)');
 
-  cmd.command('series-recordings').description('List Live TV series recordings')
-    .option('-f, --format <format>', 'Output format')
-    .option('--limit <number>', 'Limit', '100')
-    .option('--offset <number>', 'Offset', '0')
-    .action(async (options) => {
-      const { client, format, formatter } = await createApiClient(options);
-      try {
-        const result = await client.livetv.getLiveTvSeriesRecordings({
-          limit: parseInt(options.limit, 10),
-          startIndex: parseInt(options.offset, 10),
-        });
-        console.log(formatter.formatItems(result.Items ?? []));
-      } catch (err) { handleError(err, format); }
-    });
-
   cmd.command('timer-defaults').description('Get default values for a new Live TV timer')
     .option('-f, --format <format>', 'Output format')
     .option('--program <id>', 'Program ID to get defaults for')

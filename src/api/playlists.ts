@@ -1,6 +1,6 @@
 import { ApiClientBase } from './base.js';
 import { JellyfinApiError } from './core-api.js';
-import type { JellyfinConfig, QueryResult, BaseItemDto, PlaylistCreationResult } from '../types/index.js';
+import type { JellyfinConfig, QueryResult, BaseItemDto, PlaylistCreationResult, UpdatePlaylistDto } from '../types/index.js';
 
 /**
  * Provides playlists api behavior for the Jellyfin client and command runtime.
@@ -68,11 +68,12 @@ export class PlaylistsApi extends ApiClientBase {
   }
 
   /**
-   * Performs the delete playlist operation through the typed Jellyfin API boundary.
+   * Verifies the item is an accessible playlist before deleting it.
    * @param playlistId - The playlist id value required by this operation.
    */
   async deletePlaylist(playlistId: string): Promise<void> {
-    await this.request<void>('DELETE', `/Playlists/${playlistId}`);
+    await this.getPlaylist(playlistId);
+    await this.request<void>('DELETE', `/Items/${playlistId}`);
   }
 
   /**
@@ -88,13 +89,10 @@ export class PlaylistsApi extends ApiClientBase {
    * Performs the update playlist operation through the typed Jellyfin API boundary.
    * @param playlistId - The playlist id value required by this operation.
    * @param data - The typed payload to format or submit.
-   * @param data.Name - The name value required by this operation.
-   * @param data.Ids - The ids value required by this operation.
-   * @param data.UserId - The user id value required by this operation.
    * @returns - The normalized string representation.
    */
-  async updatePlaylist(playlistId: string, data: { Name?: string; Ids?: string[]; UserId?: string }): Promise<void> {
-    await this.request<void>('POST', `/Playlists/${playlistId}`, undefined, data);
+  async updatePlaylist(playlistId: string, data: UpdatePlaylistDto): Promise<void> {
+    await this.request<void>('POST', `/Playlists/${playlistId}`, undefined, { Name: data.Name, Ids: data.Ids, Users: data.Users, IsPublic: data.IsPublic });
   }
 
   /**
@@ -113,7 +111,7 @@ export class PlaylistsApi extends ApiClientBase {
    * @param canEdit - The can edit value required by this operation.
    */
   async setPlaylistUserAccess(playlistId: string, userId: string, canEdit: boolean): Promise<void> {
-    await this.request<void>('POST', `/Playlists/${playlistId}/Users/${userId}`, undefined, { UserId: userId, CanEdit: canEdit });
+    await this.request<void>('POST', `/Playlists/${playlistId}/Users/${userId}`, undefined, { CanEdit: canEdit });
   }
 
   /**

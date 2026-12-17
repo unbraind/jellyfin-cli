@@ -13,7 +13,7 @@ import type {
   StartupConfiguration,
   StartupFirstUser,
 } from '../types/index.js';
-import { CoreApi } from './core-api.js';
+import { CoreApi, JellyfinApiError } from './core-api.js';
 import { buildQueryString } from './types.js';
 
 /**
@@ -241,10 +241,16 @@ export class JellyfinExtensions extends CoreApi {
    */
   async deleteAlternateSources(itemId: string): Promise<void> { await this.request<void>('DELETE', `/Videos/${itemId}/AlternateSources`); }
   /**
-   * Performs the cancel active encodings operation through the typed Jellyfin API boundary.
-   * @param deviceId - The device id value required by this operation.
+   * Stops one playback transcode using the Jellyfin 10.11 compatibility endpoint.
+   * @param deviceId - The device ID used by the playback client.
+   * @param playSessionId - The playback session ID returned by PlaybackInfo.
    */
-  async cancelActiveEncodings(deviceId?: string): Promise<void> { await this.request<void>('DELETE', '/Videos/ActiveEncodings', deviceId ? { deviceId } : undefined); }
+  async cancelActiveEncodings(deviceId: string, playSessionId: string): Promise<void> {
+    if (!deviceId?.trim() || !playSessionId?.trim()) {
+      throw new JellyfinApiError('A device ID and playback session ID are required');
+    }
+    await this.request<void>('DELETE', '/Videos/ActiveEncodings', { deviceId, playSessionId });
+  }
   /**
    * Performs the delete subtitle operation through the typed Jellyfin API boundary.
    * @param itemId - The item id value required by this operation.
@@ -605,7 +611,7 @@ export class JellyfinExtensions extends CoreApi {
    * Performs the add virtual folder operation through the typed Jellyfin API boundary.
    * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
    */
-  async addVirtualFolder(params: AddVirtualFolderParams): Promise<void> { const { name, collectionType, paths, refreshLibrary } = params; await this.request<void>('POST', '/Library/VirtualFolders', { name, collectionType, refreshLibrary }, { LibraryOptions: {}, Paths: paths }); }
+  async addVirtualFolder(params: AddVirtualFolderParams): Promise<void> { const { name, collectionType, paths, refreshLibrary } = params; await this.request<void>('POST', '/Library/VirtualFolders', { name, collectionType, paths, refreshLibrary }, { LibraryOptions: {} }); }
   /**
    * Performs the remove virtual folder operation through the typed Jellyfin API boundary.
    * @param name - The name value required by this operation.
@@ -623,7 +629,7 @@ export class JellyfinExtensions extends CoreApi {
    * Performs the add media path operation through the typed Jellyfin API boundary.
    * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
    */
-  async addMediaPath(params: AddMediaPathParams): Promise<void> { const { name, path, networkPath, refreshLibrary } = params; await this.request<void>('POST', '/Library/VirtualFolders/Paths', { refreshLibrary }, { Name: name, PathInfo: { Path: path, NetworkPath: networkPath } }); }
+  async addMediaPath(params: AddMediaPathParams): Promise<void> { const { name, path, refreshLibrary } = params; await this.request<void>('POST', '/Library/VirtualFolders/Paths', { refreshLibrary }, { Name: name, PathInfo: { Path: path } }); }
   /**
    * Performs the remove media path operation through the typed Jellyfin API boundary.
    * @param name - The name value required by this operation.
@@ -635,7 +641,7 @@ export class JellyfinExtensions extends CoreApi {
    * Performs the update media path operation through the typed Jellyfin API boundary.
    * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
    */
-  async updateMediaPath(params: UpdateMediaPathParams): Promise<void> { const { name, pathInfo } = params; await this.request<void>('POST', '/Library/VirtualFolders/Paths/Update', undefined, { Name: name, PathInfo: pathInfo }); }
+  async updateMediaPath(params: UpdateMediaPathParams): Promise<void> { const { name, pathInfo } = params; await this.request<void>('POST', '/Library/VirtualFolders/Paths/Update', undefined, { Name: name, PathInfo: { Path: pathInfo.Path } }); }
 
   // Scheduled Tasks
   /**

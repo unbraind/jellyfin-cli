@@ -1106,10 +1106,10 @@ Output type: `message`
 
 ### library add-path
 
-Add a media path to a virtual folder.
+Add a media path to a virtual folder using a filesystem path visible to the Jellyfin server.
 
 ```bash
-jf library add-path <folderName> <path> [--network-path <path>] [--refresh] [-f format]
+jf library add-path <folderName> <path> [--refresh] [-f format]
 ```
 
 Output type: `message`
@@ -2884,7 +2884,7 @@ Output type: `items`
 
 ### playlists delete
 
-Delete a playlist.
+Verify the playlist is accessible, then delete it using the Jellyfin item deletion endpoint.
 
 ```bash
 jf playlists delete <playlistId>
@@ -3189,10 +3189,10 @@ Output type: `message`
 
 ## library add-path
 
-Add a media path to an existing virtual folder.
+Add a media path to an existing virtual folder using a filesystem path visible to the Jellyfin server.
 
 ```bash
-jf library add-path <folderName> <path> [--network-path <path>] [--refresh] [-f format]
+jf library add-path <folderName> <path> [--refresh] [-f format]
 ```
 
 Output type: `message`
@@ -3724,10 +3724,12 @@ Output type: `message`
 
 ## videos cancel-transcoding
 
-Send a cancellation request to the legacy active encodings endpoint, optionally specifying a device. Jellyfin 12.4.0 does not advertise this endpoint.
+Cancel one transcode using `DELETE /Videos/ActiveEncodings` on Jellyfin 10.11.11.
+Supply the device ID used to start playback and the `PlaySessionId` returned by
+PlaybackInfo. The Jellyfin 12.4.0 stable OpenAPI omits this compatibility endpoint.
 
 ```bash
-jf videos cancel-transcoding [--device <id>] [-f format]
+jf videos cancel-transcoding --device <id> --play-session-id <id> [-f format]
 ```
 
 Output type: `message`
@@ -3771,7 +3773,7 @@ Output type: `playlist_users`
 
 ## playlists share
 
-Grant a user access to a playlist.
+Grant a user read access by default, or edit access with `--can-edit`. The user ID goes in the URL and the body contains `CanEdit`.
 
 ```bash
 jf playlists share <playlistId> <userId> [--can-edit] [-f format]
@@ -3834,16 +3836,6 @@ Get recording folder list.
 
 ```bash
 jf livetv recording-folders [--user-id <id>] [-f format]
-```
-
-Output type: `items`
-
-## livetv recording-groups
-
-Call the legacy recording groups endpoint. Jellyfin 12.4.0 does not advertise it.
-
-```bash
-jf livetv recording-groups [-f format]
 ```
 
 Output type: `items`
@@ -4243,16 +4235,6 @@ Output type: `items`
 ## livetv-admin
 
 Administrative commands for Live TV tuner management, recording schedules, and EPG provider configuration.
-
-### livetv-admin series-recordings
-
-List all series (auto) recordings.
-
-```bash
-jf livetv-admin series-recordings [--limit <n>] [--offset <n>] [-f format]
-```
-
-Output type: `items`
 
 ### livetv-admin timer-defaults
 

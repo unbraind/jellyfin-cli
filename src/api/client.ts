@@ -1,6 +1,6 @@
 import type {
   JellyfinConfig, UserDto, QueryResult, BaseItemDto,
-  PlaylistCreationResult, RecommendationDto, SimilarItemResult, PluginInfo, DeviceInfo,
+  PlaylistCreationResult, UpdatePlaylistDto, RecommendationDto, SimilarItemResult, PluginInfo, DeviceInfo,
   BrandingOptions, ServerConfiguration, ItemCounts, ApiKeyInfo, NotificationTypeInfo,
   NotificationResult, DisplayPreferences, QueryFilters,
   RemoteImageInfo, ExternalIdInfo, ThemeMediaResult, RemoteSubtitleInfo, MediaSegment,
@@ -511,11 +511,6 @@ export class JellyfinApiClient extends JellyfinExtensions {
    */
   async getLiveTvRecordingFolders(userId?: string) { return this.livetv.getLiveTvRecordingFolders(userId); }
   /**
-   * Retrieves or derives live tv recording groups without mutating Jellyfin state.
-   * @returns - The typed get live tv recording groups result.
-   */
-  async getLiveTvRecordingGroups() { return this.livetv.getLiveTvRecordingGroups(); }
-  /**
    * Retrieves or derives live tv recording by id without mutating Jellyfin state.
    * @param id - The id value required by this operation.
    * @param userId - Optional user to use for access and user data.
@@ -710,10 +705,10 @@ export class JellyfinApiClient extends JellyfinExtensions {
    */
   async getPlaylistItems(playlistId: string, params?: { userId?: string; startIndex?: number; limit?: number }): Promise<QueryResult<BaseItemDto>> { const userId = params?.userId ?? this.userId; return this.request<QueryResult<BaseItemDto>>('GET', `/Playlists/${playlistId}/Items`, { ...params, userId }); }
   /**
-   * Performs the delete playlist operation through the typed Jellyfin API boundary.
+   * Verifies the item is an accessible playlist before deleting it.
    * @param playlistId - The playlist id value required by this operation.
    */
-  async deletePlaylist(playlistId: string): Promise<void> { await this.request<void>('DELETE', `/Playlists/${playlistId}`); }
+  async deletePlaylist(playlistId: string): Promise<void> { await this.getPlaylist(playlistId); await this.deleteItem(playlistId); }
   /**
    * Retrieves or derives playlist without mutating Jellyfin state.
    * @param playlistId - The playlist id value required by this operation.
@@ -724,12 +719,9 @@ export class JellyfinApiClient extends JellyfinExtensions {
    * Performs the update playlist operation through the typed Jellyfin API boundary.
    * @param playlistId - The playlist id value required by this operation.
    * @param data - The typed payload to format or submit.
-   * @param data.Name - The name value required by this operation.
-   * @param data.Ids - The ids value required by this operation.
-   * @param data.UserId - The user id value required by this operation.
    * @returns - The normalized string representation.
    */
-  async updatePlaylist(playlistId: string, data: { Name?: string; Ids?: string[]; UserId?: string }): Promise<void> { await this.request<void>('POST', `/Playlists/${playlistId}`, undefined, data); }
+  async updatePlaylist(playlistId: string, data: UpdatePlaylistDto): Promise<void> { await this.request<void>('POST', `/Playlists/${playlistId}`, undefined, { Name: data.Name, Ids: data.Ids, Users: data.Users, IsPublic: data.IsPublic }); }
   /**
    * Retrieves or derives playlist users without mutating Jellyfin state.
    * @param playlistId - The playlist id value required by this operation.
@@ -742,7 +734,7 @@ export class JellyfinApiClient extends JellyfinExtensions {
    * @param userId - The stable Jellyfin user identifier.
    * @param canEdit - The can edit value required by this operation.
    */
-  async setPlaylistUserAccess(playlistId: string, userId: string, canEdit: boolean): Promise<void> { await this.request<void>('POST', `/Playlists/${playlistId}/Users/${userId}`, undefined, { UserId: userId, CanEdit: canEdit }); }
+  async setPlaylistUserAccess(playlistId: string, userId: string, canEdit: boolean): Promise<void> { await this.request<void>('POST', `/Playlists/${playlistId}/Users/${userId}`, undefined, { CanEdit: canEdit }); }
   /**
    * Performs the remove playlist user access operation through the typed Jellyfin API boundary.
    * @param playlistId - The playlist id value required by this operation.

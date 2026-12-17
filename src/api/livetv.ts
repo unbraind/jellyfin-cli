@@ -117,19 +117,6 @@ export class LiveTvApi extends ApiClientBase {
   }
 
   /**
-   * Retrieves or derives live tv series recordings without mutating Jellyfin state.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.userId - The stable Jellyfin user identifier.
-   * @param params.startIndex - The start index value required by this operation.
-   * @param params.limit - The limit value required by this operation.
-   * @returns - The typed get live tv series recordings result.
-   */
-  async getLiveTvSeriesRecordings(params?: { userId?: string; startIndex?: number; limit?: number }): Promise<QueryResult<BaseItemDto>> {
-    const userId = params?.userId ?? this.userId;
-    return this.request<QueryResult<BaseItemDto>>('GET', '/LiveTv/Recordings/Series', { ...params, userId });
-  }
-
-  /**
    * Retrieves or derives live tv timer without mutating Jellyfin state.
    * @param id - The id value required by this operation.
    * @returns - The normalized string representation.
@@ -244,14 +231,6 @@ export class LiveTvApi extends ApiClientBase {
    */
   async getLiveTvRecordingFolders(userId?: string): Promise<QueryResult<BaseItemDto>> {
     return this.request<QueryResult<BaseItemDto>>('GET', '/LiveTv/Recordings/Folders', userId === undefined ? undefined : { userId });
-  }
-
-  /**
-   * Retrieves or derives live tv recording groups without mutating Jellyfin state.
-   * @returns - The typed get live tv recording groups result.
-   */
-  async getLiveTvRecordingGroups(): Promise<QueryResult<BaseItemDto>> {
-    return this.request<QueryResult<BaseItemDto>>('GET', '/LiveTv/Recordings/Groups');
   }
 
   /**

@@ -69,10 +69,11 @@ describe('JellyfinApiClient - New Features v3', () => {
 
     it('should add a media path', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.addMediaPath({ name: 'Movies', path: '/data/movies2', networkPath: '\\\\nas\\movies', refreshLibrary: false });
+      const previousInput = { name: 'Movies', path: '/data/movies2', networkPath: '\\\\nas\\movies', refreshLibrary: false };
+      await client.addMediaPath(previousInput);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/Library/VirtualFolders/Paths'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: JSON.stringify({ Name: 'Movies', PathInfo: { Path: '/data/movies2' } }) })
       );
     });
 
@@ -93,10 +94,11 @@ describe('JellyfinApiClient - New Features v3', () => {
 
     it('should update a media path', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.updateMediaPath({ name: 'Movies', pathInfo: { Path: '/data/new', NetworkPath: null } });
+      const previousPathInfo = { Path: '/data/new', NetworkPath: null };
+      await client.updateMediaPath({ name: 'Movies', pathInfo: previousPathInfo });
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/Library/VirtualFolders/Paths/Update'),
-        expect.objectContaining({ method: 'POST' })
+        expect.objectContaining({ method: 'POST', body: JSON.stringify({ Name: 'Movies', PathInfo: { Path: '/data/new' } }) })
       );
     });
   });

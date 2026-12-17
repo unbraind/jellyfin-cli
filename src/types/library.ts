@@ -69,7 +69,6 @@ export type AllowEmbeddedSubtitles = 'AllowAll' | 'AllowText' | 'AllowNone' | 'A
  */
 export interface MediaPathInfo {
   Path?: string | null;
-  NetworkPath?: string | null;
 }
 
 /**

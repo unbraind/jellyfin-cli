@@ -11,6 +11,15 @@ import type {
 } from '../types/index.js';
 
 /**
+ * Serializes media paths using the current Jellyfin library options DTO.
+ * @param options - Library options supplied by the caller.
+ * @returns Library options with path entries projected to the supported fields.
+ */
+function serializeLibraryOptions(options: LibraryOptions): LibraryOptions {
+  return { ...options, PathInfos: options.PathInfos?.map(({ Path }) => ({ Path })) ?? options.PathInfos };
+}
+
+/**
  * Provides library api behavior for the Jellyfin client and command runtime.
  */
 export class LibraryApi extends ApiClientBase {
@@ -30,7 +39,7 @@ export class LibraryApi extends ApiClientBase {
    * @param options - Optional settings that refine the operation.
    */
   async addVirtualFolder(name: string, collectionType?: string, paths?: string[], options?: LibraryOptions): Promise<void> {
-    await this.request<void>('POST', '/Library/VirtualFolders', { Name: name, CollectionType: collectionType, Paths: paths?.join('|') }, options ? { LibraryOptions: options } : undefined);
+    await this.request<void>('POST', '/Library/VirtualFolders', { name, collectionType, paths }, options ? { LibraryOptions: serializeLibraryOptions(options) } : undefined);
   }
 
   /**
@@ -65,7 +74,7 @@ export class LibraryApi extends ApiClientBase {
    * @param options - Optional settings that refine the operation.
    */
   async updateLibraryOptions(id: string, options: LibraryOptions): Promise<void> {
-    await this.request<void>('POST', '/Library/VirtualFolders/LibraryOptions', { Id: id }, options);
+    await this.request<void>('POST', '/Library/VirtualFolders/LibraryOptions', undefined, { Id: id, LibraryOptions: serializeLibraryOptions(options) });
   }
 
   /**

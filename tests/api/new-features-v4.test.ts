@@ -140,12 +140,10 @@ describe('JellyfinApiClient - New Features v4', () => {
       expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/LiveTv/Recordings/Folders'), expect.anything());
     });
 
-    it('should get recording groups', async () => {
-      const data = { Items: [], TotalRecordCount: 0 };
-      mockFetch.mockResolvedValueOnce(mockOk(data));
-      const result = await client.getLiveTvRecordingGroups();
-      expect(result.TotalRecordCount).toBe(0);
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/LiveTv/Recordings/Groups'), expect.anything());
+    it('does not expose the obsolete recording groups helper', () => {
+      expect(client).not.toHaveProperty('getLiveTvRecordingGroups');
+      expect(client.livetv).not.toHaveProperty('getLiveTvRecordingGroups');
+      expect(mockFetch).not.toHaveBeenCalled();
     });
 
     it('should get recording by ID', async () => {
@@ -323,7 +321,7 @@ describe('JellyfinApiClient - New Features v4', () => {
     it('should set playlist user access', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
       await client.setPlaylistUserAccess('pl1', 'user2', true);
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/Playlists/pl1/Users/user2'), expect.objectContaining({ method: 'POST' }));
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/Playlists/pl1/Users/user2'), expect.objectContaining({ method: 'POST', body: JSON.stringify({ CanEdit: true }) }));
     });
 
     it('should remove playlist user access', async () => {
@@ -383,16 +381,16 @@ describe('JellyfinApiClient - New Features v4', () => {
 
   // Videos Extended
   describe('Videos Extended', () => {
-    it('should cancel active encodings', async () => {
-      mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.cancelActiveEncodings();
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/Videos/ActiveEncodings'), expect.objectContaining({ method: 'DELETE' }));
+    it('rejects cancelling active encodings without a playback target', async () => {
+      await expect(client.cancelActiveEncodings('', 'play-1')).rejects.toThrow('device ID and playback session ID');
+      await expect(client.cancelActiveEncodings('device-1', ' ')).rejects.toThrow('device ID and playback session ID');
+      expect(mockFetch).not.toHaveBeenCalled();
     });
 
     it('should cancel active encodings for specific device', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.cancelActiveEncodings('device-1');
-      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/Videos/ActiveEncodings'), expect.objectContaining({ method: 'DELETE' }));
+      await client.cancelActiveEncodings('device-1', 'play-1');
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/Videos/ActiveEncodings?deviceId=device-1&playSessionId=play-1'), expect.objectContaining({ method: 'DELETE' }));
     });
   });
 

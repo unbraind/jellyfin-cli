@@ -245,12 +245,11 @@ export function createLibraryCommand(): Command {
     .command('add-path <folderName> <path>')
     .description('Add a media path to an existing virtual folder')
     .option('-f, --format <format>', 'Output format')
-    .option('--network-path <path>', 'Network path override')
     .option('--refresh', 'Refresh library after adding')
     .action(async (folderName, path, options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        await client.addMediaPath({ name: folderName, path, networkPath: options.networkPath, refreshLibrary: options.refresh });
+        await client.addMediaPath({ name: folderName, path, refreshLibrary: options.refresh });
         console.log(formatter.formatMessage(`Path '${path}' added to '${folderName}'`, true));
       } catch (err) { handleError(err, format); }
     });

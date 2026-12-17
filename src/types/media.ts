@@ -20,6 +20,14 @@ export interface LiveTvServiceInfo {
   Tuners?: string[] | null;
 }
 
+/** Fields accepted by Jellyfin when updating an existing playlist. */
+export interface UpdatePlaylistDto {
+  Name?: string | null;
+  Ids?: string[] | null;
+  Users?: { UserId: string; CanEdit: boolean }[] | null;
+  IsPublic?: boolean | null;
+}
+
 /**
  * Defines the playlist creation result contract used across typed Jellyfin boundaries.
  */
