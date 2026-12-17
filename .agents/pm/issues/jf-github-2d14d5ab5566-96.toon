@@ -1,0 +1,58 @@
+id: jf-github-2d14d5ab5566-96
+title: Request-contract tests intermittently record no requests under Bun
+description: "GH issue #96: https://github.com/unbraind/jellyfin-cli/issues/96 · author @unbraind · created 2026-12-17T16:52:35Z · updated 2026-12-17T17:02:38Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#96","github_author:unbraind"
+created_at: "2026-12-17T16:52:35Z"
+updated_at: "2026-12-17T18:09:50.167Z"
+author: pm-github
+comments[3]{created_at,author,text}:
+  "2026-12-17T17:56:21.639Z",codex-agent,"Reproduced from the #94 head with Bun 1.3.11 and isolated loopback fixtures: client.test.ts before command-requests.test.ts yielded 56 passes and 10 failures. Buffering and Ready received []; addPath and updatePath stopped at the leaked mock before the stub received anything. Scope fetch mocks to test hooks, protect direct loopback tests with native fetch, and assert cleanup in both runners."
+  "2026-12-17T18:01:33.906Z",codex-agent,"Same Bun 1.3.11 order after repair: 66 passed, zero failed. Individual reverts of the 18 API suites to their file-scope assignments each tripped the guard. A mutation in afterAll also tripped it in both Bun and Vitest. With an intentional preloaded 204 mock, all four issue cases passed with the native helper and recorded [] on selective revert (0/4). Auth transport passed 14/14 with the helper and failed 14/14 without it. The E2E system-info test passed against a loopback stub under a preloaded 503 mock; reverting the preflight transport skipped the selected test because the mock intercepted Health. OpenAPI already restores fetch per test. Bun subprocess adapters start fresh runtimes, and URL-only assertions never need a transport override."
+  "2026-12-17T18:09:45.860Z",codex-agent,"Final verification passed. Five Bun 1.3.11 runs of the final test changes each passed 1,142 tests across 75 files with zero failures and 185 live E2E skips. Three Vitest 5.1.2 runs on Node 22.13.0 each passed 1,132 tests across 73 files with zero failures and one Bun-only skip. The two PM-linked commands passed 81 tests each. Correction to the previous comment: the guard detected all 19 API fixture reverts, including 18 unrestored mocks and the preview fixture that used suite-wide cleanup. Removing either native fetch selection or restoration independently failed the new nested regression. The restored regression passed."
+files[27]{path,scope}:
+  bunfig.toml,project
+  tests/api/auth-transport.test.ts,project
+  tests/api/client-coverage.test.ts,project
+  tests/api/client-extended.test.ts,project
+  tests/api/client-full.test.ts,project
+  tests/api/client.test.ts,project
+  tests/api/images-packages.test.ts,project
+  tests/api/jellyfin-12-preview.test.ts,project
+  tests/api/new-features-v10.test.ts,project
+  tests/api/new-features-v11.test.ts,project
+  tests/api/new-features-v2.test.ts,project
+  tests/api/new-features-v3.test.ts,project
+  tests/api/new-features-v4.test.ts,project
+  tests/api/new-features-v5.test.ts,project
+  tests/api/new-features-v6.test.ts,project
+  tests/api/new-features-v7.test.ts,project
+  tests/api/new-features-v8.test.ts,project
+  tests/api/new-features-v9.test.ts,project
+  tests/api/new-features.test.ts,project
+  tests/api/startup-state.test.ts,project
+  tests/api/submodules.test.ts,project
+  tests/commands/command-requests.test.ts,project
+  tests/e2e/cli.test.ts,project
+  tests/setup/fetch-isolation.ts,project
+  tests/utils/fetch-scope.test.ts,project
+  tests/utils/fetch-scope.ts,project
+  vitest.config.ts,project
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  bun test ./tests/api/client.test.ts ./tests/commands/command-requests.test.ts ./tests/api/auth-transport.test.ts ./tests/utils/fetch-scope.test.ts,project,codex-agent,"2026-12-17T18:01:28.341Z",local_mutation,fix/bun-fetch-isolation-1217
+  node node_modules/vitest/vitest.mjs run --maxWorkers=2 tests/api/client.test.ts tests/commands/command-requests.test.ts tests/api/auth-transport.test.ts tests/utils/fetch-scope.test.ts,project,codex-agent,"2026-12-17T18:01:31.044Z",local_mutation,fix/bun-fetch-isolation-1217
+docs[1]{path,scope,note}:
+  CONTRIBUTING.md,project,Contributor test entry points
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T16:52:35Z"
+github_link_only: false
+github_number: 96
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T17:02:38Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/96"
+body: "The `npm Compatibility` job failed once on #94 (a tracker-only closure PR with no code changes) and passed on a re-run of the same commit. [Failed job](https://github.com/unbraind/jellyfin-cli/actions/runs/50102752365/job/154478422400).\n\nFour cases in `tests/commands/command-requests.test.ts` failed with an empty request list (`expect(requests).toEqual([...])` received `[]`):\n\n- sends a required JSON body from the Buffering client helper\n- sends a required JSON body from the Ready client helper\n- uses the current request contract from the addPath client helper\n- uses the current request contract from the updatePath client helper\n\nThe first two run with `process.env.JELLYFIN_EXPLAIN = '1'` and `Promise.allSettled` around the client call (line 265 onward). The same job passed on the four preceding commits on main, so this looks like an ordering or shared-state race in the loopback stub or the explain-mode environment, not a contract regression.\n\nExpected: each case records exactly its one request on every run. Find the shared state (environment variable, stub server, fetch mock, or module cache) that lets a case observe zero requests, isolate it, and prove the fix by repeating the file many times under Bun and Node."

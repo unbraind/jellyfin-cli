@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JellyfinApiClient } from '../../src/api/client.js';
+import { useTestFetch } from '../utils/fetch-scope.js';
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+useTestFetch(mockFetch);
 
 function mockOk(data: unknown) {
   return {

@@ -6,9 +6,10 @@ import { TrickplayApi } from '../../src/api/trickplay.js';
 import { YearsApi } from '../../src/api/years.js';
 import { TvShowsApi } from '../../src/api/tvshows.js';
 import { JellyfinApiError } from '../../src/api/types.js';
+import { useTestFetch } from '../utils/fetch-scope.js';
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+useTestFetch(mockFetch);
 
 function mockOk(data: unknown) {
   return {
