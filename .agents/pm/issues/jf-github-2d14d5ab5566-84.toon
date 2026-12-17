@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-84
 title: "fix: review legacy Jellyfin routes and payload fields"
 description: "GH issue #84: https://github.com/unbraind/jellyfin-cli/issues/84 · author @unbraind · created 2026-12-17T14:11:02Z · updated 2026-12-17T14:11:47Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#84","github_author:unbraind"
 created_at: "2026-12-17T14:11:02Z"
-updated_at: "2026-12-17T15:26:18.305Z"
+updated_at: "2026-12-17T15:35:31.175Z"
+closed_at: "2026-12-17T15:35:20.965Z"
+completed_at: "2026-12-17T15:34:16.000Z"
 author: pm-github
 comments[5]{created_at,author,text}:
   "2026-12-17T15:16:26.191Z",codex-agent,"Reproduced the four reported requests on main using an isolated loopback stub and --explain. Stop encoding omitted playSessionId, recording groups requested a removed endpoint, add-path sent PathInfo.NetworkPath, and share duplicated UserId in the body. The stable contract identifies itself as 12.4.0."
@@ -42,6 +44,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   docs/api.md,project
   docs/README.md,project
+close_reason: "Delivered by #88 \"fix(cli): align legacy Jellyfin routes and payload fields\" (merged as 4013e60). All required checks passed on the PR head cd70644. Routes and payloads verified against Jellyfin stable OpenAPI 12.4.0 and the 10.11.11 controllers: cancel-transcoding requires --device and --play-session-id; livetv recording-groups and livetv-admin series-recordings retired (routes absent from the stable contract); library add-path drops --network-path and media paths carry only Path; playlists share sends only CanEdit; playlist delete uses DELETE /Items/{id}. Remaining plugin, HLS URL and server-configuration findings continue in #87 (jf-qrq1)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T14:11:02Z"
