@@ -107,6 +107,7 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
   cmd.command('recommended')
     .description('Get recommended Live TV programs')
     .option('-f, --format <format>', 'Output format')
+    .option('--user-id <id>', 'User ID')
     .option('--limit <number>', 'Limit', '20')
     .option('--is-airing', 'Only currently airing')
     .option('--has-aired', 'Only programs that have aired')
@@ -114,6 +115,7 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
       const { client, format, formatter } = await createApiClient(options);
       try {
         const result = await client.getLiveTvRecommendedPrograms({
+          userId: options.userId,
           limit: parseInt(options.limit, 10),
           isAiring: options.isAiring,
           hasAired: options.hasAired,
@@ -127,10 +129,11 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
   cmd.command('recording-folders')
     .description('List Live TV recording folder collections')
     .option('-f, --format <format>', 'Output format')
+    .option('--user-id <id>', 'User ID')
     .action(async (options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const result = await client.getLiveTvRecordingFolders();
+        const result = await client.getLiveTvRecordingFolders(options.userId);
         console.log(formatter.formatItems(result.Items ?? []));
       } catch (err) {
         handleError(err, format);
@@ -153,10 +156,11 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
   cmd.command('recording <id>')
     .description('Get Live TV recording by ID')
     .option('-f, --format <format>', 'Output format')
+    .option('--user-id <id>', 'User ID')
     .action(async (id, options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const recording = await client.getLiveTvRecordingById(id);
+        const recording = await client.getLiveTvRecordingById(id, options.userId);
         console.log(formatter.formatItem(recording));
       } catch (err) {
         handleError(err, format);
@@ -184,10 +188,11 @@ export function attachLivetvExtendedCommands(cmd: Command): void {
   cmd.command('discover-tuners')
     .description('Discover available tuner devices on the network')
     .option('-f, --format <format>', 'Output format')
+    .option('--new-devices-only', 'Only discover new tuner devices')
     .action(async (options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const tuners = await client.discoverTuners();
+        const tuners = await client.discoverTuners(options.newDevicesOnly);
         console.log(formatter.formatToon(tuners.map((t) => ({ type: t.Type, url: t.Url })), 'tuners'));
       } catch (err) {
         handleError(err, format);

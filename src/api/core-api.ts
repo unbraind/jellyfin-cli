@@ -100,7 +100,13 @@ export class CoreApi extends ApiClientBase {
    * @param params.timeoutMs - The timeout ms value required by this operation.
    * @returns - The normalized string representation.
    */
-  async sendMessageCommand(sessionId: string, params: { header: string; text: string; timeoutMs?: number }): Promise<void> { await this.request<void>('POST', `/Sessions/${sessionId}/Message`, params); }
+  async sendMessageCommand(sessionId: string, params: { header: string; text: string; timeoutMs?: number }): Promise<void> {
+    await this.request<void>('POST', `/Sessions/${sessionId}/Message`, undefined, {
+      Header: params.header,
+      Text: params.text,
+      TimeoutMs: params.timeoutMs,
+    });
+  }
   /**
    * Implements play command for the typed Jellyfin CLI runtime.
    * @param sessionId - The session id value required by this operation.

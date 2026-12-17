@@ -59,14 +59,10 @@ export function createReportsCommand(): Command {
     .description('Get report column headers (requires Reports plugin)')
     .option('-f, --format <format>', 'Output format')
     .option('--view <view>', 'Report view', 'ReportData')
-    .option('--display <type>', 'Display type', 'Screen')
     .action(async (options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const headers = await client.getReportHeaders({
-          reportView: options.view,
-          displayType: options.display,
-        });
+        const headers = await client.getReportHeaders({ reportView: options.view });
         console.log(formatter.formatToon(headers.map((h) => ({
           name: h.Name,
           field: h.FieldName,

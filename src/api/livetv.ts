@@ -239,10 +239,11 @@ export class LiveTvApi extends ApiClientBase {
 
   /**
    * Retrieves or derives live tv recording folders without mutating Jellyfin state.
+   * @param userId - Optional user to use for access and user data.
    * @returns - The typed get live tv recording folders result.
    */
-  async getLiveTvRecordingFolders(): Promise<QueryResult<BaseItemDto>> {
-    return this.request<QueryResult<BaseItemDto>>('GET', '/LiveTv/Recordings/Folders');
+  async getLiveTvRecordingFolders(userId?: string): Promise<QueryResult<BaseItemDto>> {
+    return this.request<QueryResult<BaseItemDto>>('GET', '/LiveTv/Recordings/Folders', userId === undefined ? undefined : { userId });
   }
 
   /**
@@ -256,10 +257,11 @@ export class LiveTvApi extends ApiClientBase {
   /**
    * Retrieves or derives live tv recording by id without mutating Jellyfin state.
    * @param id - The id value required by this operation.
+   * @param userId - Optional user to use for access and user data.
    * @returns - The normalized string representation.
    */
-  async getLiveTvRecordingById(id: string): Promise<BaseItemDto> {
-    return this.request<BaseItemDto>('GET', `/LiveTv/Recordings/${id}`);
+  async getLiveTvRecordingById(id: string, userId?: string): Promise<BaseItemDto> {
+    return this.request<BaseItemDto>('GET', `/LiveTv/Recordings/${id}`, userId === undefined ? undefined : { userId });
   }
 
   /**
@@ -272,10 +274,12 @@ export class LiveTvApi extends ApiClientBase {
 
   /**
    * Implements discover tuners for the typed Jellyfin CLI runtime.
+   * @param newDevicesOnly - Limit discovery to new tuner devices.
    * @returns - The typed discover tuners result.
    */
-  async discoverTuners(): Promise<{ Type?: string; Url?: string }[]> {
-    return this.request<{ Type?: string; Url?: string }[]>('GET', '/LiveTv/Tuners/Discover');
+  async discoverTuners(newDevicesOnly?: boolean): Promise<{ Type?: string; Url?: string }[]> {
+    return this.request<{ Type?: string; Url?: string }[]>('GET', '/LiveTv/Tuners/Discover',
+      newDevicesOnly === undefined ? undefined : { newDevicesOnly });
   }
 
   /**
