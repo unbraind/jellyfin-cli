@@ -592,7 +592,7 @@ Output type: `playback_info`
 
 ### items stream-url
 
-Get stream URL for a video.
+Print the video stream URL from configuration. `--max-bitrate` sets `videoBitRate`.
 
 ```bash
 jf items stream-url <itemId> [options]
@@ -609,7 +609,7 @@ Output type: `stream_url`
 
 ### items audio-url
 
-Get audio stream URL.
+Print the audio stream URL from configuration. `--max-bitrate` sets `audioBitRate`.
 
 ```bash
 jf items audio-url <itemId> [options]
@@ -625,7 +625,7 @@ Output type: `audio_url`
 
 ### items image-url
 
-Get image URL for an item.
+Print an item image URL from configuration.
 
 ```bash
 jf items image-url <itemId> [options]
@@ -640,7 +640,7 @@ Output type: `image_url`
 
 ### items subtitle-url
 
-Get subtitle URL.
+Print a subtitle URL from configuration. The route and the `index` query parameter carry the subtitle stream index.
 
 ```bash
 jf items subtitle-url <itemId> <mediaSourceId> <streamIndex> [--format-type <format>]
@@ -1602,7 +1602,7 @@ Output type: `branding_css`
 
 ### branding splashscreen-url
 
-Get the URL of the server splashscreen image (no API call made).
+Print the public server splashscreen URL from configuration.
 
 ```bash
 jf branding splashscreen-url
@@ -2055,9 +2055,23 @@ jf media hls-url <itemId> [--media-source <id>] [--audio-stream <index>] [--subt
 
 Output type: `hls_url`
 
+### URL printer authentication
+
+URL printers use the selected server profile and preserve their JSON and TOON
+payloads. Only `media item-file-url` and `items download-url` can log in, to
+embed a token when a configured key is unavailable. URL printers never
+discover users. The commands that print links without an embedded token leave
+any authentication required for fetching the link to the caller.
+
+The stream, file, branding, and trickplay contracts were checked against
+[Jellyfin 10.11.11 controllers](https://github.com/jellyfin/jellyfin/tree/v10.11.11/Jellyfin.Api/Controllers)
+and the [Jellyfin 12.4.0 stable OpenAPI](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json).
+
 ### media video-stream-url
 
-Get direct video stream URL, optionally for a specific container.
+Print a direct video stream URL from configuration, optionally for a specific
+container. `--max-bitrate` sets `videoBitRate`. The stream controllers have no
+`userId` query parameter.
 
 ```bash
 jf media video-stream-url <itemId> [--container <container>] [--media-source <id>] [--audio-stream <index>] [--subtitle-stream <index>] [--max-bitrate <bps>]
@@ -2067,7 +2081,12 @@ Output type: `video_stream_url`
 
 ### media audio-stream-url
 
-Get direct audio stream URL, optionally for a specific container or via universal audio endpoint.
+Print a direct or universal audio stream URL from configuration. Direct audio
+sets `audioBitRate` for `--max-bitrate` and supports `--audio-stream`. Universal
+audio accepts `maxStreamingBitrate` and an optional configured `userId`. With
+no configured user ID, Jellyfin uses the authenticated caller when the URL is
+fetched. Universal audio requires authentication when fetched and has no
+`audioStreamIndex` query parameter.
 
 ```bash
 jf media audio-stream-url <itemId> [--container <container>] [--universal] [--media-source <id>] [--audio-stream <index>] [--max-bitrate <bps>]
@@ -2117,7 +2136,10 @@ Output type: `hls_audio_segment_url`
 
 ### media item-file-url
 
-Get direct item file URL.
+Print a direct item file URL with an `api_key` query credential. The CLI uses
+the configured API key, or requires a username and password and sends one
+login request to obtain a token. Jellyfin derives the user from the credential.
+The `api_key` spelling requires Jellyfin legacy authorization support.
 
 ```bash
 jf media item-file-url <itemId>
@@ -2127,7 +2149,9 @@ Output type: `item_file_url`
 
 ### media kodi-strm-url
 
-Get Kodi `.strm` URL for a content type/id pair.
+Print the historical Kodi `.strm` route from configuration. The server must
+provide this route. It is absent from Jellyfin 10.11.11 core and the 12.4.0
+stable OpenAPI.
 
 ```bash
 jf media kodi-strm-url <type> <id> [--parent-id <parentId>]
@@ -2137,7 +2161,7 @@ Output type: `kodi_strm_url`
 
 ### media branding-css-url
 
-Get static branding CSS URL.
+Print the public static branding CSS URL from configuration.
 
 ```bash
 jf media branding-css-url
@@ -2404,7 +2428,7 @@ Output type: `message`
 
 ## images
 
-Image management commands.
+Image management commands. The URL printers use configuration alone.
 
 ### images list
 
@@ -2579,7 +2603,9 @@ Trickplay (video scrubbing preview) commands.
 
 ### trickplay hls-url
 
-Get trickplay HLS playlist URL.
+Print a trickplay HLS playlist URL from configuration. Width appears in the
+route and `mediaSourceId` is the optional query parameter. Authenticate when
+fetching the URL.
 
 ```bash
 jf trickplay hls-url <itemId> <width> [--media-source <id>]
@@ -2589,7 +2615,8 @@ Output type: `trickplay_hls_url`
 
 ### trickplay tile-url
 
-Get trickplay tile image URL.
+Print a trickplay tile image URL from configuration. Authenticate when
+fetching the URL.
 
 ```bash
 jf trickplay tile-url <itemId> <width> <index> [--media-source <id>]
@@ -3703,13 +3730,16 @@ Output type: `items`
 
 ## items download-url
 
-Get the authenticated download URL for an item.
+Print an item download URL with an `api_key` query credential. The CLI uses
+the configured API key, or requires a username and password and sends one
+login request to obtain a token. The credential needs download permission
+and the server must support legacy authorization for the `api_key` spelling.
 
 ```bash
 jf items download-url <itemId> [-f format]
 ```
 
-Output type: `message`
+Output type: `download_url`
 
 ## items set-content-type
 

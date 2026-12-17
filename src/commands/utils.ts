@@ -34,14 +34,14 @@ export type CommandOutputFormatter = Omit<typeof toon, 'toon'>;
  * @param options.format - The requested machine-readable or human-readable output format.
  * @param options.server - The server value required by this operation.
  * @param options.explain - The explain value required by this operation.
- * @param purpose - Whether the command sends a request or only builds a URL.
+ * @param purpose - Whether to initialize a request client, build an offline URL, or obtain a token for a URL.
  * @returns - The typed create api client result.
  */
 export async function createApiClient(options: {
   format?: string;
   server?: string;
   explain?: boolean | string;
-}, purpose: 'request' | 'url' = 'request'): Promise<ClientResult> {
+}, purpose: 'request' | 'url' | 'url-with-token' = 'request'): Promise<ClientResult> {
   if (isExplainModeEnabled(options.explain, process.env[EXPLAIN_ENV_KEY])) {
     process.env[EXPLAIN_ENV_KEY] = '1';
   }
@@ -70,6 +70,11 @@ export async function createApiClient(options: {
     process.exit(1);
   }
 
+  if (purpose === 'url-with-token' && !config.apiKey && !(config.username && config.password)) {
+    console.error(formatError('Configure an API key or a username and password to print this URL.', format));
+    process.exit(1);
+  }
+
   const client = new JellyfinApiClient(config);
 
   if (purpose === 'url') {
@@ -84,7 +89,7 @@ export async function createApiClient(options: {
       console.error(formatError(`Authentication failed: ${message}`, format));
       process.exit(1);
     }
-  } else if (config.apiKey && !config.userId) {
+  } else if (purpose === 'request' && config.apiKey && !config.userId) {
     try {
       const users = await client.getUsers();
       const adminUser = users.find((u) => u.Policy?.IsAdministrator);

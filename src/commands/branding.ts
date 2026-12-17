@@ -51,7 +51,7 @@ export function createBrandingCommand(): Command {
     .description('Get the URL of the server splashscreen image')
     .option('-f, --format <format>', 'Output format')
     .action(async (options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = await client.getSplashscreenUrl();
         console.log(formatter.formatToon({ url }, 'splashscreen'));

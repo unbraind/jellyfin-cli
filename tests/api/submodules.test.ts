@@ -166,7 +166,7 @@ describe('TrickplayApi', () => {
   it('should build trickplay HLS playlist URL without mediaSourceId', () => {
     const url = api.getTrickplayHlsPlaylistUrl('item-1', 240);
     expect(url).toContain('/Videos/item-1/Trickplay/240/tiles.m3u8');
-    expect(url).toContain('width=240');
+    expect(url).not.toContain('width=');
     expect(url).not.toContain('mediaSourceId');
   });
 

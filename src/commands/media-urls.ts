@@ -21,7 +21,7 @@ export function attachMediaUrlCommands(cmd: Command): void {
     .option('--subtitle-stream <index>', 'Subtitle stream index')
     .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const streamParams = {
           mediaSourceId: options.mediaSource,
@@ -43,10 +43,10 @@ export function attachMediaUrlCommands(cmd: Command): void {
     .option('--container <container>', 'Container extension (e.g. mp3, aac)')
     .option('--universal', 'Use /Audio/{itemId}/universal endpoint')
     .option('--media-source <id>', 'Media source ID')
-    .option('--audio-stream <index>', 'Audio stream index')
+    .option('--audio-stream <index>', 'Audio stream index (direct streams only)')
     .option('--max-bitrate <bps>', 'Max streaming bitrate')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const streamParams = {
           mediaSourceId: options.mediaSource,
@@ -126,21 +126,21 @@ export function attachMediaUrlCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('item-file-url <itemId>').description('Get direct item file URL')
+  cmd.command('item-file-url <itemId>').description('Print a direct item file URL (requires an API key or username and password)')
     .option('-f, --format <format>', 'Output format')
     .action(async (itemId, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url-with-token');
       try {
         const url = client.getItemFileUrl(itemId);
         console.log(formatter.formatToon({ url, item_id: itemId }, 'item_file_url'));
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('kodi-strm-url <type> <id>').description('Get Kodi sync .strm URL')
+  cmd.command('kodi-strm-url <type> <id>').description('Print a legacy Kodi .strm URL (requires a server that provides this route)')
     .option('-f, --format <format>', 'Output format')
     .option('--parent-id <parentId>', 'Optional parent ID')
     .action(async (type, id, options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = client.getKodiStrmUrl(type, id, options.parentId);
         console.log(formatter.formatToon({ url, type, id, parent_id: options.parentId ?? null }, 'kodi_strm_url'));
@@ -150,7 +150,7 @@ export function attachMediaUrlCommands(cmd: Command): void {
   cmd.command('branding-css-url').description('Get static branding CSS URL (/Branding/Css.css)')
     .option('-f, --format <format>', 'Output format')
     .action(async (options) => {
-      const { client, format, formatter } = await createApiClient(options);
+      const { client, format, formatter } = await createApiClient(options, 'url');
       try {
         const url = client.getBrandingCssStaticUrl();
         console.log(formatter.formatToon({ url }, 'branding_css_url'));

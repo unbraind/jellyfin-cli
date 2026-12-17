@@ -1187,28 +1187,6 @@ export class JellyfinApiClient extends JellyfinExtensions {
   async applySearchResult(itemId: string, result: RemoteSearchResult, params?: { replaceAllImages?: boolean }): Promise<void> {
     await this.request<void>('POST', `/Items/RemoteSearch/Apply/${itemId}`, params, result);
   }
-  // Streaming URLs
-  /**
-   * Retrieves or derives stream url without mutating Jellyfin state.
-   * @param itemId - The item id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.audioStreamIndex - The audio stream index value required by this operation.
-   * @param params.subtitleStreamIndex - The subtitle stream index value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
-   * @returns - The normalized string representation.
-   */
-  getStreamUrl(itemId: string, params?: { mediaSourceId?: string; audioStreamIndex?: number; subtitleStreamIndex?: number; maxStreamingBitrate?: number }): string { return `${this.getBackendUrl()}/Videos/${itemId}/stream${buildQueryString({ ...params, userId: this.userId })}`; }
-  /**
-   * Retrieves or derives audio stream url without mutating Jellyfin state.
-   * @param itemId - The item id value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.audioStreamIndex - The audio stream index value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
-   * @returns - The normalized string representation.
-   */
-  getAudioStreamUrl(itemId: string, params?: { mediaSourceId?: string; audioStreamIndex?: number; maxStreamingBitrate?: number }): string { return `${this.getBackendUrl()}/Audio/${itemId}/stream${buildQueryString({ ...params, userId: this.userId })}`; }
   /**
    * Retrieves or derives subtitle url without mutating Jellyfin state.
    * @param itemId - The item id value required by this operation.
@@ -1217,7 +1195,7 @@ export class JellyfinApiClient extends JellyfinExtensions {
    * @param format - The requested machine-readable or human-readable output format.
    * @returns - The normalized string representation.
    */
-  getSubtitleUrl(itemId: string, mediaSourceId: string, streamIndex: number, format?: string): string { return `${this.getBackendUrl()}/Videos/${itemId}/${mediaSourceId}/Subtitles/${streamIndex}/Stream.${format ?? 'srt'}${buildQueryString({ mediaSourceId, streamIndex, format, userId: this.userId })}`; }
+  getSubtitleUrl(itemId: string, mediaSourceId: string, streamIndex: number, format?: string): string { return `${this.getBackendUrl()}/Videos/${itemId}/${mediaSourceId}/Subtitles/${streamIndex}/Stream.${format ?? 'srt'}${buildQueryString({ mediaSourceId, index: streamIndex, format })}`; }
   /**
    * Retrieves or derives thumb url without mutating Jellyfin state.
    * @param itemId - The item id value required by this operation.

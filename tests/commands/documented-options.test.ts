@@ -128,3 +128,22 @@ it('keeps the typed configuration aligned with the reviewed metadata path fields
   expect(declaration).toMatch(/^\s+MetadataPath\?: string \| null;/m);
   expect(declaration).not.toMatch(/^\s+MetadataNetworkPath\??:/m);
 });
+
+it('documents URL printer prerequisites and controller-specific query changes', () => {
+  const program = createProgram();
+  const apiReference = readFileSync('docs/api.md', 'utf8');
+  for (const example of ['jf media item-file-url', 'jf items download-url']) {
+    expect(findCommand(program, example)?.helpInformation()).toContain('requires an API key or username and password');
+  }
+  for (const example of ['jf trickplay hls-url', 'jf trickplay tile-url']) {
+    expect(findCommand(program, example)?.helpInformation()).toContain('authenticate when fetching it');
+  }
+  expect(findCommand(program, 'jf media kodi-strm-url')?.helpInformation()).toContain('requires a server that provides this route');
+  expect(findCommand(program, 'jf media audio-stream-url')?.helpInformation()).toContain('direct streams only');
+  expect(apiReference).toContain('URL printers never\ndiscover users');
+  expect(apiReference).toContain('The `api_key` spelling requires Jellyfin legacy authorization support.');
+  expect(apiReference).toContain('sets `videoBitRate`');
+  expect(apiReference).toContain('sets `audioBitRate`');
+  expect(apiReference).toContain('audio accepts `maxStreamingBitrate` and an optional configured `userId`');
+  expect(apiReference).toContain('Width appears in the\nroute and `mediaSourceId` is the optional query parameter.');
+});

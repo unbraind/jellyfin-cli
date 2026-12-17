@@ -16,62 +16,91 @@ import type {
 import { CoreApi, JellyfinApiError } from './core-api.js';
 import { buildQueryString } from './types.js';
 
+interface AudioStreamOptions {
+  mediaSourceId?: string;
+  audioStreamIndex?: number;
+  maxStreamingBitrate?: number;
+}
+
+interface VideoStreamOptions extends AudioStreamOptions {
+  subtitleStreamIndex?: number;
+}
+
 /**
  * Provides jellyfin extensions behavior for the Jellyfin client and command runtime.
  */
 export class JellyfinExtensions extends CoreApi {
-  // Read-only URL helpers for stream/file endpoints
   /**
-   * Retrieves or derives video stream by container url without mutating Jellyfin state.
-   * @param itemId - The item id value required by this operation.
-   * @param container - The container value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.audioStreamIndex - The audio stream index value required by this operation.
-   * @param params.subtitleStreamIndex - The subtitle stream index value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
-   * @param params.static - The static value required by this operation.
-   * @returns - The normalized string representation.
+   * Builds a direct stream URL using the controller's query names.
+   * @param path - The direct stream route, including the container suffix when supplied.
+   * @param bitrate - The bitrate query key accepted by this stream controller.
+   * @param params - Optional stream selection and encoding settings.
+   * @returns The direct stream URL.
    */
-  getVideoStreamByContainerUrl(
-    itemId: string,
-    container: string,
-    params?: {
-      mediaSourceId?: string;
-      audioStreamIndex?: number;
-      subtitleStreamIndex?: number;
-      maxStreamingBitrate?: number;
-      static?: boolean;
-    },
+  private buildDirectStreamUrl(
+    path: string,
+    bitrate: 'videoBitRate' | 'audioBitRate',
+    params?: VideoStreamOptions & { static?: boolean },
   ): string {
-    const encodedContainer = encodeURIComponent(container);
-    return `${this.getBackendUrl()}/Videos/${itemId}/stream.${encodedContainer}${buildQueryString({
-      ...params,
-      userId: this.userId,
+    return `${this.getBackendUrl()}${path}${buildQueryString({
+      mediaSourceId: params?.mediaSourceId,
+      audioStreamIndex: params?.audioStreamIndex,
+      subtitleStreamIndex: params?.subtitleStreamIndex,
+      [bitrate]: params?.maxStreamingBitrate,
+      static: params?.static,
     })}`;
   }
 
   /**
-   * Retrieves or derives audio stream by container url without mutating Jellyfin state.
-   * @param itemId - The item id value required by this operation.
-   * @param container - The container value required by this operation.
-   * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.mediaSourceId - The media source id value required by this operation.
-   * @param params.audioStreamIndex - The audio stream index value required by this operation.
-   * @param params.maxStreamingBitrate - The max streaming bitrate value required by this operation.
-   * @param params.static - The static value required by this operation.
-   * @returns - The normalized string representation.
+   * Builds a direct video stream URL.
+   * @param itemId - The video item ID.
+   * @param params - Optional stream selection and encoding settings.
+   * @returns The direct video stream URL.
+   */
+  getStreamUrl(itemId: string, params?: VideoStreamOptions): string {
+    return this.buildDirectStreamUrl(`/Videos/${itemId}/stream`, 'videoBitRate', params);
+  }
+
+  /**
+   * Builds a direct video stream URL with a container extension.
+   * @param itemId - The video item ID.
+   * @param container - The file extension requested from Jellyfin.
+   * @param params - Optional stream selection and encoding settings.
+   * @returns The direct video stream URL.
+   */
+  getVideoStreamByContainerUrl(
+    itemId: string,
+    container: string,
+    params?: VideoStreamOptions & { static?: boolean },
+  ): string {
+    const path = `/Videos/${itemId}/stream.${encodeURIComponent(container)}`;
+    return this.buildDirectStreamUrl(path, 'videoBitRate', params);
+  }
+
+  /**
+   * Builds a direct audio stream URL.
+   * @param itemId - The audio item ID.
+   * @param params - Optional stream selection and encoding settings.
+   * @returns The direct audio stream URL.
+   */
+  getAudioStreamUrl(itemId: string, params?: AudioStreamOptions): string {
+    return this.buildDirectStreamUrl(`/Audio/${itemId}/stream`, 'audioBitRate', params);
+  }
+
+  /**
+   * Builds a direct audio stream URL with a container extension.
+   * @param itemId - The audio item ID.
+   * @param container - The file extension requested from Jellyfin.
+   * @param params - Optional stream selection and encoding settings.
+   * @returns The direct audio stream URL.
    */
   getAudioStreamByContainerUrl(
     itemId: string,
     container: string,
-    params?: { mediaSourceId?: string; audioStreamIndex?: number; maxStreamingBitrate?: number; static?: boolean },
+    params?: AudioStreamOptions & { static?: boolean },
   ): string {
-    const encodedContainer = encodeURIComponent(container);
-    return `${this.getBackendUrl()}/Audio/${itemId}/stream.${encodedContainer}${buildQueryString({
-      ...params,
-      userId: this.userId,
-    })}`;
+    const path = `/Audio/${itemId}/stream.${encodeURIComponent(container)}`;
+    return this.buildDirectStreamUrl(path, 'audioBitRate', params);
   }
 
   /**
@@ -88,7 +117,8 @@ export class JellyfinExtensions extends CoreApi {
     params?: { mediaSourceId?: string; audioStreamIndex?: number; maxStreamingBitrate?: number },
   ): string {
     return `${this.getBackendUrl()}/Audio/${itemId}/universal${buildQueryString({
-      ...params,
+      mediaSourceId: params?.mediaSourceId,
+      maxStreamingBitrate: params?.maxStreamingBitrate,
       userId: this.userId,
     })}`;
   }
@@ -172,7 +202,6 @@ export class JellyfinExtensions extends CoreApi {
   getItemFileUrl(itemId: string): string {
     return `${this.getBackendUrl()}/Items/${itemId}/File${buildQueryString({
       api_key: this.apiKey,
-      userId: this.userId,
     })}`;
   }
 

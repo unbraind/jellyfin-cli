@@ -49,7 +49,7 @@ function addNamedImageUrlCommand(
     .option('--max-height <pixels>', 'Max height')
     .option('--index <number>', 'Image index (for multiple images of same type)')
     .action(async (entityName: string, imageType: string, options: ImageUrlOptions) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = resolver(client, entityName, imageType, parseBaseImageOptions(options));
         console.log(formatOutput({ url, entity_name: entityName, image_type: imageType }, format, typeHint));
@@ -97,7 +97,7 @@ export function createImagesCommand(): Command {
     .option('--quality <number>', 'Quality (0-100)')
     .option('--index <number>', 'Image index (for multiple images of same type)')
     .action(async (itemId: string, imageType: string, options: ImageUrlOptions) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getItemImage(itemId, imageType, {
           ...parseBaseImageOptions(options),
@@ -179,7 +179,7 @@ export function createImagesCommand(): Command {
     .option('--max-height <pixels>', 'Max height')
     .option('--index <number>', 'Image index (for multiple images of same type)')
     .action(async (userId: string, options: ImageUrlOptions) => {
-      const { client, format } = await createApiClient(options);
+      const { client, format } = await createApiClient(options, 'url');
       try {
         const url = client.getUserImage(userId, 'Primary', parseBaseImageOptions(options));
         console.log(formatOutput({ url, user_id: userId }, format, 'user_image_url'));

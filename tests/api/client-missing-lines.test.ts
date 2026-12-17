@@ -13,7 +13,7 @@ describe('JellyfinApiClient Missing Lines', () => {
     const client = new JellyfinApiClient({ serverUrl: 'http://test' });
     const url = client.getSubtitleUrl('item-1', 'source-1', 2);
     expect(url).toContain('Stream.srt');
-    expect(url).toContain('streamIndex=2');
+    expect(url).toContain('index=2');
   });
 
   it('should generate formatted subtitle url', () => {
@@ -58,7 +58,7 @@ describe('JellyfinApiClient Missing Lines', () => {
   it('should pass no mediaSourceId to trickplay hls', () => {
     const client = new JellyfinApiClient({ serverUrl: 'http://test' });
     const url = client.getTrickplayHlsPlaylistUrl('item-1', 320);
-    expect(url).toContain('/Videos/item-1/Trickplay/320/tiles.m3u8?width=320');
+    expect(url).toBe('http://test/Videos/item-1/Trickplay/320/tiles.m3u8?');
   });
 
   it('should pass no mediaSourceId to trickplay tile', () => {
@@ -92,12 +92,12 @@ describe('JellyfinApiClient Missing Lines', () => {
       maxStreamingBitrate: 3200000,
     });
     expect(videoContainerUrl).toContain('/Videos/item-1/stream.mp4');
-    expect(videoContainerUrl).toContain('maxStreamingBitrate=3200000');
-    expect(videoContainerUrl).toContain('userId=u1');
+    expect(videoContainerUrl).toContain('videoBitRate=3200000');
+    expect(videoContainerUrl).not.toContain('userId=');
 
     const audioContainerUrl = client.getAudioStreamByContainerUrl('item-1', 'aac');
     expect(audioContainerUrl).toContain('/Audio/item-1/stream.aac');
-    expect(audioContainerUrl).toContain('userId=u1');
+    expect(audioContainerUrl).not.toContain('userId=');
 
     const universalAudioUrl = client.getUniversalAudioStreamUrl('item-1');
     expect(universalAudioUrl).toContain('/Audio/item-1/universal');
