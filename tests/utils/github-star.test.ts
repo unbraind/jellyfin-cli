@@ -1,10 +1,11 @@
+import { EventEmitter } from 'node:events';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('node:child_process', () => ({
   spawnSync: vi.fn(),
 }));
 
-vi.mock('node:readline', () => ({
+vi.mock('node:readline/promises', () => ({
   createInterface: vi.fn(),
 }));
 
@@ -16,7 +17,7 @@ vi.mock('../../src/utils/config.js', () => ({
 }));
 
 import * as childProcess from 'node:child_process';
-import * as readline from 'node:readline';
+import * as readline from 'node:readline/promises';
 import * as configModule from '../../src/utils/config.js';
 import { promptGithubStar } from '../../src/utils/github-star.js';
 
@@ -51,9 +52,12 @@ function spawnFail() {
   };
 }
 
+/** Supplies an answer through the readline promise interface. */
 function mockRl(answer: string) {
-  const rl = { question: vi.fn(), close: vi.fn() };
-  rl.question.mockImplementation((_q: string, cb: (a: string) => void) => cb(answer));
+  const rl = Object.assign(new EventEmitter(), {
+    question: vi.fn().mockResolvedValue(answer),
+    close: vi.fn(),
+  });
   mockCreateInterface.mockReturnValue(rl);
   return rl;
 }
@@ -88,6 +92,23 @@ describe('promptGithubStar', () => {
     await promptGithubStar();
     expect(mockSpawn).not.toHaveBeenCalled();
     expect(mockMarkPrompted).not.toHaveBeenCalled();
+  });
+
+  it('skips when the command has already consumed stdin', async () => {
+    mockSpawn.mockReturnValue(spawnFail());
+    const previous = Object.getOwnPropertyDescriptor(process.stdin, 'readableEnded');
+    Object.defineProperty(process.stdin, 'readableEnded', { value: true, configurable: true });
+    try {
+      await promptGithubStar();
+      expect(mockSpawn).not.toHaveBeenCalled();
+      expect(mockCreateInterface).not.toHaveBeenCalled();
+    } finally {
+      if (previous) {
+        Object.defineProperty(process.stdin, 'readableEnded', previous);
+      } else {
+        Reflect.deleteProperty(process.stdin, 'readableEnded');
+      }
+    }
   });
 
   it('skips when already starred in local cache', async () => {
