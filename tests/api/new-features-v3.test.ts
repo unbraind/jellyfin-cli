@@ -128,14 +128,14 @@ describe('JellyfinApiClient - New Features v3', () => {
 
     it('should apply search result to an item', async () => {
       mockFetch.mockResolvedValueOnce(mockNoContent());
-      await client.applySearchResult('item-1', {
-        searchProviderName: 'TheMovieDb',
-        replaceAllImages: true,
-        providerIds: { Tmdb: '12345' },
-      });
+      const result = { SearchProviderName: 'TheMovieDb', ProviderIds: { Tmdb: '12345' } };
+      await client.applySearchResult('item-1', result, { replaceAllImages: true });
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/Items/RemoteSearch/Apply/item-1'),
-        expect.objectContaining({ method: 'POST' })
+        expect.stringContaining('/Items/RemoteSearch/Apply/item-1?replaceAllImages=true'),
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify(result),
+        })
       );
     });
   });

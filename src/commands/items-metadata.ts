@@ -1,5 +1,24 @@
-import type { Command } from 'commander';
+import { InvalidArgumentError, type Command } from 'commander';
+import type { RemoteSearchResult } from '../types/index.js';
 import { createApiClient, handleError } from './utils.js';
+
+/**
+ * Parses the selected identify result before creating a client or sending a request.
+ * @param json - The JSON object selected from identify output.
+ * @returns The unmodified Jellyfin remote search result.
+ */
+function parseSearchResult(json: string): RemoteSearchResult {
+  let result: unknown;
+  try {
+    result = JSON.parse(json);
+  } catch {
+    throw new InvalidArgumentError('Expected valid RemoteSearchResult JSON from items identify.');
+  }
+  if (result === null || typeof result !== 'object' || Array.isArray(result) || Object.keys(result).length === 0) {
+    throw new InvalidArgumentError('Expected one non-empty RemoteSearchResult object from items identify.');
+  }
+  return result as RemoteSearchResult;
+}
 
 /**
  * Performs the add metadata commands operation through the typed Jellyfin API boundary.
@@ -73,6 +92,7 @@ export function addMetadataCommands(cmd: Command): void {
           overview: r.Overview ? r.Overview.substring(0, 100) + (r.Overview.length > 100 ? '...' : '') : undefined,
           ids: r.ProviderIds,
           image: r.ImageUrl,
+          result: r,
         })), 'identify_results'));
       } catch (err) { handleError(err, format); }
     });
@@ -80,13 +100,12 @@ export function addMetadataCommands(cmd: Command): void {
   cmd.command('apply-match <itemId>')
     .description('Apply a remote metadata match to an item (use after identify)')
     .option('-f, --format <format>', 'Output format')
-    .option('--provider <name>', 'Provider name')
+    .requiredOption('--body-json <json>', 'RemoteSearchResult JSON (the result field of one identify match)', parseSearchResult)
     .option('--replace-images', 'Replace all images')
     .action(async (itemId, options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        await client.applySearchResult(itemId, {
-          searchProviderName: options.provider,
+        await client.applySearchResult(itemId, options.bodyJson, {
           replaceAllImages: options.replaceImages,
         });
         console.log(formatter.formatMessage(`Metadata match applied to item ${itemId}`, true));
