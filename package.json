@@ -2,7 +2,7 @@
   "name": "jellyfin-cli",
   "version": "2026.10.4",
   "description": "Agent-optimized CLI tool for interacting with the Jellyfin API",
-  "homepage": "https://github.com/unbraind/jellyfin-cli#readme",
+  "homepage": "https://unbrained.dev/projects/jellyfin-cli",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/unbraind/jellyfin-cli.git"
@@ -64,7 +64,10 @@
     "agent",
     "llm"
   ],
-  "author": "",
+  "author": {
+    "name": "unbrained",
+    "url": "https://unbrained.dev/about"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public"
