@@ -343,7 +343,7 @@ Notes:
 | `jf items download-url <itemId>` | Get download URL |
 | `jf items set-content-type <itemId>` | Set content type |
 | `jf items identify <itemId>` | Search for metadata matches |
-| `jf items apply-match <itemId>` | Apply metadata search result |
+| `jf items apply-match <itemId> --body-json <json>` | Apply metadata search result |
 | `jf items update <itemId>` | Update item metadata |
 | `jf items delete <itemId>` | Delete an item |
 | `jf items refresh <itemId>` | Refresh item metadata |

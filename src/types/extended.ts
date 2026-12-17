@@ -355,11 +355,16 @@ export interface CreateUserResult {
 export interface RemoteSearchResult {
   Name?: string | null;
   ProductionYear?: number | null;
+  IndexNumber?: number | null;
+  IndexNumberEnd?: number | null;
+  ParentIndexNumber?: number | null;
   PremiereDate?: string | null;
   ImageUrl?: string | null;
   SearchProviderName?: string | null;
   Overview?: string | null;
-  ProviderIds?: Record<string, string | null>;
+  ProviderIds?: Record<string, string>;
+  AlbumArtist?: RemoteSearchResult | null;
+  Artists?: RemoteSearchResult[];
 }
 
 /**

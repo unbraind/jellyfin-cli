@@ -1,0 +1,38 @@
+id: jf-github-2d14d5ab5566-79
+title: "bug: items apply-match sends no request body"
+description: "GH issue #79: https://github.com/unbraind/jellyfin-cli/issues/79 · author @loganfinney27 · created 2026-12-13T22:47:36Z · updated 2026-12-13T23:31:26Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/jellyfin-cli#79","github_author:loganfinney27"
+created_at: "2026-12-13T22:47:36Z"
+updated_at: "2026-12-17T13:28:57.211Z"
+author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-17T13:25:08.033Z",codex-agent,"Reproduced from the npm 2026.10.4 tarball with its reported SHA-256. A loopback stub received POST /Items/RemoteSearch/Apply/{itemId}, searchProviderName=TheMovieDb and replaceAllImages=true, Content-Type application/json, and zero body bytes. The stub returned 400; the CLI exited 1. Jellyfin 12.4.0 OpenAPI requires a RemoteSearchResult JSON body and lists replaceAllImages as the sole query parameter. Preserve identify summary fields and expose the complete selected result for apply-match --body-json."
+  "2026-12-17T13:27:09.319Z",codex-agent,"Revert proof with Vitest and behavioral mutations only: removing the API request body failed 3 tests, omitting identify result failed 2, restoring old apply-match CLI options and handler failed 9, and restoring docs/api.md failed 2. Restoring the fix passed 35/35 across the loopback and API files. Both JSON and decoded TOON retained the complete selected result, and --explain matched the POST path, query and body metadata."
+  "2026-12-17T13:28:45.997Z",codex-agent,"Audit compared 438 documented command examples and 699 flag mentions with Commander and traced 160 static POST/PUT call sites against Jellyfin 12.4.0 OpenAPI. Fixed the extra items root --user-id documentation drift. The remaining flag mismatches, the sessions message JSON body defect, and the standalone LibraryApi.addMediaPath conditional body are tracked in unbraind/jellyfin-cli#80. The actual library CLI path already sends a JSON body."
+  "2026-12-17T13:28:50.700Z",codex-agent,"Targeted Vitest suite: 560/560 in 20 files. The linked Vitest and Bun suites passed 35/35 each through pm test --run --progress (source workspace, schema context). Local tarball smoke passed through npm exec and bunx with exact loopback method, path, query, Content-Type and parsed body plus --explain. Typecheck, lint, version and file-length checks passed. The first artifact probe mistakenly used a server variable the CLI does not recognize and received 401 from the existing configuration with synthetic inputs. Subsequent probes used isolated config and explicit loopback."
+files[5]{path,scope}:
+  src/api/client.ts,project
+  src/commands/items-metadata.ts,project
+  src/types/extended.ts,project
+  tests/api/new-features-v3.test.ts,project
+  tests/commands/items-apply-match.test.ts,project
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/items-apply-match.test.ts tests/api/new-features-v3.test.ts",project,codex-agent,"2026-12-17T13:27:28.324Z",local_mutation,fix/apply-match-body-1217
+  bun test --max-concurrency=2 tests/commands/items-apply-match.test.ts tests/api/new-features-v3.test.ts,project,codex-agent,"2026-12-17T13:27:33.291Z",local_mutation,fix/apply-match-body-1217
+docs[2]{path,scope}:
+  docs/api.md,project
+  docs/README.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-13T22:47:36Z"
+github_link_only: false
+github_number: 79
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-13T23:31:26Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/79"
+body: "### Summary\r\n\r\nThe command `jf items apply-match <itemId>` sends `POST /Items/RemoteSearch/Apply/{itemId}`. The request has only `searchProviderName` in the query. The request has no body. Jellyfin requires the selected `RemoteSearchResult` as the JSON body. Jellyfin rejects the request because it has no body.\r\n\r\nAlso, `docs/api.md` shows a `--provider-ids <json>` option for this command. The command does not have this option.\r\n\r\n### Steps to reproduce\r\n\r\n1. Run `jf --explain items apply-match <itemId> --provider TheMovieDb`.\r\n2. Run `jf items apply-match --help`.\r\n\r\n### Expected behavior\r\n\r\nThe command sends the selected identify result as the request body. The command options agree with `docs/api.md`.\r\n\r\n### Actual behavior / output\r\n\r\nThe request has no body. Jellyfin 12.4.0 gives this response:\r\n```\r\n400 Bad Request\r\n\"\": [\"A non-empty request body is required.\"]\r\n\"searchResult\": [\"The searchResult field is required.\"]\r\n```\r\nThe `--help` output shows only `--provider` and `--replace-images`. It does not show `--provider-ids`.\r\n\r\n### jellyfin-cli version\r\n\r\n2026.10.4\r\n\r\n### Jellyfin server version\r\n\r\n12.4.0\r\n\r\n### Environment\r\n\r\nWindows 11\r\n\r\n_Claude (an AI assistant) wrote this issue for the account owner._"

@@ -1,0 +1,21 @@
+id: jf-github-2d14d5ab5566-80
+title: "fix: align remaining command help and required request bodies"
+description: "GH issue #80: https://github.com/unbraind/jellyfin-cli/issues/80 · author @unbraind · created 2026-12-17T13:26:45Z · updated 2026-12-17T13:27:11Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#80","github_author:unbraind"
+created_at: "2026-12-17T13:26:45Z"
+updated_at: "2026-12-17T13:27:52.790Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T13:26:45Z"
+github_link_only: false
+github_number: 80
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T13:27:11Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/80"
+body: "The command-contract audit for #79 found additional discrepancies outside the Items command group. Please reconcile the documented commands with Commander help and the Jellyfin 12.4.0 OpenAPI contract.\n\n## Required request bodies\n\n- `jf sessions message` calls `sendMessageCommand` in `src/api/core-api.ts`, which passes its message as the query argument to `request`. OpenAPI requires a `MessageCommand` JSON body for `POST /Sessions/{sessionId}/Message`. Confirm the method, full path, query, Content-Type and body with a loopback test.\n- The standalone `LibraryApi.addMediaPath` in `src/api/library.ts` can omit the body for `POST /Library/VirtualFolders/Paths` when options are absent. The active CLI command calls the separate `JellyfinExtensions.addMediaPath` implementation, which supplies a body. Verify the standalone method's callers and contract.\n\n## Documented options absent from command help\n\n| Command | Options |\n| --- | --- |\n| `config test` | `--api-key`, `--username`, `--password`, `--user-id`, `--timeout`, `--default`. The table also describes the inherited `--server` as a URL and `--format` as a persistent default. |\n| `videos merge-versions` | `--force` |\n| `videos cancel-transcoding` | `--device-id` |\n| `reports items`, `reports headers` | `--display-type` |\n| `environment dir-contents` | `--include-files` |\n| `userdata get` | `--user-id` |\n| `sessions user-add`, `sessions user-remove` | `--session-id`, `--user-id` |\n| `playlists update` | `--ids`, `--user-id` |\n| `playlists share`, `playlists unshare` | `--user-id` |\n| `playlists move` | `--item-id`, `--new-index` |\n| `livetv recommended`, `livetv recording-folders`, `livetv recording-groups`, `livetv recording` | `--user-id` |\n| `livetv discover-tuners` | `--new-devices-only` |\n| `discover album-mix`, `discover song-mix`, `discover trailers` | `--user-id` |\n| `syncplay seek` | `--ticks` |\n| `syncplay next`, `syncplay previous` | `--playlist-item-id` |\n| `syncplay queue`, `syncplay set-queue` | `--ids` |\n\n[API reference](https://github.com/unbraind/jellyfin-cli/blob/main/docs/api.md) · [Jellyfin stable OpenAPI](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json)"
