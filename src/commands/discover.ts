@@ -58,20 +58,28 @@ export function createDiscoverCommand(): Command {
 
   cmd.command('album-mix <albumId>').description('Get instant mix based on an album')
     .option('-f, --format <format>', 'Output format').option('--limit <number>', 'Limit', '50')
+    .option('--user-id <id>', 'User ID (defaults to current user)')
     .action(async (albumId, options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const result = await client.getAlbumInstantMix(albumId, { limit: parseInt(options.limit, 10) });
+        const result = await client.getAlbumInstantMix(albumId, {
+          limit: parseInt(options.limit, 10),
+          userId: options.userId,
+        });
         console.log(formatter.formatItems(result.Items ?? []));
       } catch (err) { handleError(err, format); }
     });
 
   cmd.command('song-mix <songId>').description('Get instant mix based on a song')
     .option('-f, --format <format>', 'Output format').option('--limit <number>', 'Limit', '50')
+    .option('--user-id <id>', 'User ID (defaults to current user)')
     .action(async (songId, options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
-        const result = await client.getSongInstantMix(songId, { limit: parseInt(options.limit, 10) });
+        const result = await client.getSongInstantMix(songId, {
+          limit: parseInt(options.limit, 10),
+          userId: options.userId,
+        });
         console.log(formatter.formatItems(result.Items ?? []));
       } catch (err) { handleError(err, format); }
     });
@@ -109,6 +117,7 @@ export function createDiscoverCommand(): Command {
   cmd.command('trailers').description('Browse trailer items in the library')
     .option('-f, --format <format>', 'Output format').option('--limit <number>', 'Limit', '20')
     .option('--offset <number>', 'Start index', '0').option('--sort <field>', 'Sort field')
+    .option('--user-id <id>', 'User ID (defaults to current user)')
     .action(async (options) => {
       const { client, format, formatter } = await createApiClient(options);
       try {
@@ -123,6 +132,7 @@ export function createDiscoverCommand(): Command {
             throw new Error(`Invalid trailer sort field '${options.sort}'`);
           }
           const result = await client.getTrailers({
+            userId: options.userId,
             limit: parseInt(options.limit, 10),
             startIndex: parseInt(options.offset, 10),
             sortBy: trailerSort,
@@ -130,6 +140,7 @@ export function createDiscoverCommand(): Command {
           items = result.Items ?? [];
         } catch {
           const result = await client.getItems({
+            userId: options.userId,
             includeItemTypes: ['Trailer'],
             recursive: true,
             limit: parseInt(options.limit, 10),

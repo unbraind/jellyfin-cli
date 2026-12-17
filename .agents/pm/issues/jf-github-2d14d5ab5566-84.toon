@@ -1,0 +1,21 @@
+id: jf-github-2d14d5ab5566-84
+title: "fix: review legacy Jellyfin routes and payload fields"
+description: "GH issue #84: https://github.com/unbraind/jellyfin-cli/issues/84 · author @unbraind · created 2026-12-17T14:11:02Z · updated 2026-12-17T14:11:47Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#84","github_author:unbraind"
+created_at: "2026-12-17T14:11:02Z"
+updated_at: "2026-12-17T14:12:09.819Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T14:11:02Z"
+github_link_only: false
+github_number: 84
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T14:11:47Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/84"
+body: "## Compatibility cases discovered during #80\n\n- `videos cancel-transcoding` invokes the legacy `DELETE /Videos/ActiveEncodings` route with at most `deviceId`. Jellyfin 10.11.11 requires both `deviceId` and `playSessionId`. Verify supported versions and decide how to target a playback session. [Jellyfin 10.11.11 controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/HlsSegmentController.cs)\n- `livetv recording-groups` calls a route marked obsolete in Jellyfin 10.11.11 that returns an empty result. Decide whether to retire the command or map it to a supported user workflow. [Jellyfin 10.11.11 controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/LiveTvController.cs)\n- The active `library add-path --network-path` request includes `PathInfo.NetworkPath`, and `playlists share` sends `UserId` inside the body as well as in the path. Review existing consumers before changing either field. The stable schemas expose only `Path` under `MediaPathInfo` and only `CanEdit` under `UpdatePlaylistUserDto`. [Jellyfin stable OpenAPI](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json)"

@@ -12,7 +12,7 @@ export class SyncPlayApi extends ApiClientBase {
    * @returns - The typed create group result.
    */
   async createGroup(params?: { GroupName?: string }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/New', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/New', undefined, params ?? {});
   }
 
   /**
@@ -83,7 +83,7 @@ export class SyncPlayApi extends ApiClientBase {
    * @returns - The typed next item result.
    */
   async nextItem(params?: { PlaylistItemId?: string }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/NextItem', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/NextItem', undefined, params ?? {});
   }
 
   /**
@@ -93,7 +93,7 @@ export class SyncPlayApi extends ApiClientBase {
    * @returns - The typed previous item result.
    */
   async previousItem(params?: { PlaylistItemId?: string }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/PreviousItem', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/PreviousItem', undefined, params ?? {});
   }
 
   /**
@@ -115,12 +115,15 @@ export class SyncPlayApi extends ApiClientBase {
   /**
    * Performs the set new queue operation through the typed Jellyfin API boundary.
    * @param params - Optional request parameters forwarded to the Jellyfin endpoint.
-   * @param params.ItemIds - The item ids value required by this operation.
+   * @param params.ItemIds - Item IDs to place in the new playing queue.
    * @param params.StartPositionTicks - The start position ticks value required by this operation.
    * @returns - The typed set new queue result.
    */
   async setNewQueue(params: { ItemIds?: string[]; StartPositionTicks?: number }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/SetNewQueue', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/SetNewQueue', undefined, {
+      PlayingQueue: params.ItemIds,
+      StartPositionTicks: params.StartPositionTicks,
+    });
   }
 
   /**
@@ -166,7 +169,7 @@ export class SyncPlayApi extends ApiClientBase {
    * @returns - The typed report buffering result.
    */
   async reportBuffering(params?: { When?: string; PositionTicks?: number; IsPlaying?: boolean; PlaylistItemId?: string }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/Buffering', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/Buffering', undefined, params ?? {});
   }
 
   /**
@@ -179,7 +182,7 @@ export class SyncPlayApi extends ApiClientBase {
    * @returns - The typed report ready result.
    */
   async reportReady(params?: { When?: string; PositionTicks?: number; IsPlaying?: boolean; PlaylistItemId?: string }): Promise<void> {
-    await this.request<void>('POST', '/SyncPlay/Ready', undefined, params);
+    await this.request<void>('POST', '/SyncPlay/Ready', undefined, params ?? {});
   }
 
   /**

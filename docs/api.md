@@ -18,8 +18,10 @@ This document provides detailed information about the Jellyfin CLI commands and 
 |--------|-------------|
 | `-f, --format <format>` | Output format (toon, json, table, raw, yaml, markdown) |
 | `-s, --server <name>` | Server name from config |
-| `-v, --version` | Show version number |
-| | `-h, --help` | Show help |
+| `-V, --version` | Show version number |
+| `--explain` | Print resolved request metadata to stderr |
+| `--read-only` | Block mutating commands |
+| `-h, --help` | Show help |
 
 ## Output Types
 
@@ -223,25 +225,19 @@ jf config reset --force [-f format]
 
 ### config test
 
-Test connection to Jellyfin server.
+Query public system information for the configured Jellyfin server.
 
 ```bash
-jf config test [--name <name>]
+jf config test [--name <name>] [-s <name>] [-f <format>]
 ```
 
 | Option | Description |
 |--------|-------------|
-| `-s, --server <url>` | Jellyfin server URL |
-| `-k, --api-key <key>` | API key |
-| `-u, --username <username>` | Username |
-| `-p, --password <password>` | Password |
-| `--user-id <id>` | User ID |
-| `-f, --format <format>` | Default output format |
-| `--timeout <ms>` | Request timeout |
-| `--name <name>` | Server name |
-| `--default` | Set as default server |
+| `-s, --server <name>` | Select a configured server by name |
+| `-f, --format <format>` | Output format for this invocation |
+| `--name <name>` | Select a configured server by name, taking precedence over `--server` |
 
-
+Configure the URL, credentials, timeout, and persistent defaults with `jf config set`.
 
 ## system
 
@@ -907,11 +903,13 @@ jf sessions volume <sessionId> <level>
 
 ### sessions message
 
-Send message to session.
+Send a MessageCommand JSON body to a session. The optional timeout controls when the client dismisses the message.
 
 ```bash
 jf sessions message <sessionId> --header <text> --text <text> [--timeout <ms>]
 ```
+
+Output type: `message`
 
 ### sessions logout
 
@@ -3037,12 +3035,8 @@ Output type: `items`
 Merge multiple versions of a video into one item (admin, non-destructive metadata merge).
 
 ```bash
-jf videos merge-versions <itemId1> <itemId2> [...] --force [-f format]
+jf videos merge-versions <itemId1> <itemId2> [...] [-f format]
 ```
-
-| Option | Description |
-|--------|-------------|
-| `--force` | Required to confirm the merge |
 
 Output type: `message`
 
@@ -3563,11 +3557,11 @@ jf reports activities [options]
 
 | Option | Description |
 |--------|-------------|
-| `--limit <n>` | Max number of entries (default: 50) |
+| `--limit <n>` | Max number of entries (default: 20) |
 | `--offset <n>` | Start index (default: 0) |
 | `--min-date <date>` | Minimum date (ISO format) |
 
-Output type: `report`
+Output type: `activity_report`
 
 ### reports items
 
@@ -3579,12 +3573,12 @@ jf reports items [options]
 
 | Option | Description |
 |--------|-------------|
-| `--view <view>` | Report view (e.g. movies, tvshows, music) |
-| `--display-type <type>` | Display type (Screen, Export, Screen\|Export) |
-| `--limit <n>` | Max number of entries (default: 100) |
+| `--view <view>` | Report view (ReportData or ReportActivities, default: ReportData) |
+| `--display <type>` | Display type (Screen or Export, default: Screen) |
+| `--limit <n>` | Max number of entries (default: 50) |
 | `--offset <n>` | Start index (default: 0) |
 
-Output type: `report`
+Output type: `items_report`
 
 ### reports headers
 
@@ -3596,8 +3590,7 @@ jf reports headers [options]
 
 | Option | Description |
 |--------|-------------|
-| `--view <view>` | Report view |
-| `--display-type <type>` | Display type |
+| `--view <view>` | Report view (default: ReportData) |
 
 Output type: `report_headers`
 
@@ -3625,7 +3618,7 @@ jf environment dir-contents <path> [options]
 
 | Option | Description |
 |--------|-------------|
-| `--include-files` | Include files (default: directories only) |
+| `--files` | Include files (default: directories only) |
 
 Output type: `dir_contents`
 
@@ -3658,7 +3651,7 @@ Output type: `users`
 Get user-specific play data for an item.
 
 ```bash
-jf userdata get <itemId> [--user-id <id>] [-f format]
+jf userdata get <itemId> [--user <userId>] [-f format]
 ```
 
 Output type: `user_data`
@@ -3712,7 +3705,7 @@ Output type: `message`
 Add a user to an active session.
 
 ```bash
-jf sessions user-add --session-id <id> --user-id <id> [-f format]
+jf sessions user-add <sessionId> <userId> [-f format]
 ```
 
 Output type: `message`
@@ -3722,7 +3715,7 @@ Output type: `message`
 Remove a user from an active session.
 
 ```bash
-jf sessions user-remove --session-id <id> --user-id <id> [-f format]
+jf sessions user-remove <sessionId> <userId> [-f format]
 ```
 
 Output type: `message`
@@ -3731,10 +3724,10 @@ Output type: `message`
 
 ## videos cancel-transcoding
 
-Cancel all active video transcoding sessions (optionally filter by device).
+Send a cancellation request to the legacy active encodings endpoint, optionally specifying a device. Jellyfin 12.4.0 does not advertise this endpoint.
 
 ```bash
-jf videos cancel-transcoding [--device-id <id>] [-f format]
+jf videos cancel-transcoding [--device <id>] [-f format]
 ```
 
 Output type: `message`
@@ -3762,8 +3755,7 @@ jf playlists update <playlistId> [options]
 | Option | Description |
 |--------|-------------|
 | `--name <name>` | New playlist name |
-| `--ids <ids>` | Comma-separated item IDs |
-| `--user-id <id>` | User ID |
+| `--items <ids>` | Comma-separated item IDs |
 
 Output type: `message`
 
@@ -3782,7 +3774,7 @@ Output type: `playlist_users`
 Grant a user access to a playlist.
 
 ```bash
-jf playlists share <playlistId> --user-id <id> [--can-edit] [-f format]
+jf playlists share <playlistId> <userId> [--can-edit] [-f format]
 ```
 
 Output type: `message`
@@ -3792,7 +3784,7 @@ Output type: `message`
 Revoke a user's access to a playlist.
 
 ```bash
-jf playlists unshare <playlistId> --user-id <id> [-f format]
+jf playlists unshare <playlistId> <userId> [-f format]
 ```
 
 Output type: `message`
@@ -3802,7 +3794,7 @@ Output type: `message`
 Move a playlist item to a new position.
 
 ```bash
-jf playlists move <playlistId> --item-id <id> --new-index <n> [-f format]
+jf playlists move <playlistId> <itemId> <newIndex> [-f format]
 ```
 
 Output type: `message`
@@ -3848,10 +3840,10 @@ Output type: `items`
 
 ## livetv recording-groups
 
-Get recording groups.
+Call the legacy recording groups endpoint. Jellyfin 12.4.0 does not advertise it.
 
 ```bash
-jf livetv recording-groups [--user-id <id>] [-f format]
+jf livetv recording-groups [-f format]
 ```
 
 Output type: `items`
@@ -3923,7 +3915,7 @@ Output type: `items`
 List trailer items in the library.
 
 ```bash
-jf discover trailers [--limit <n>] [--user-id <id>] [-f format]
+jf discover trailers [--limit <n>] [--offset <n>] [--sort <field>] [--user-id <id>] [-f format]
 ```
 
 Output type: `items`
@@ -3965,7 +3957,7 @@ Output type: `syncplay_group`
 Seek to a position in the current SyncPlay group.
 
 ```bash
-jf syncplay seek --ticks <positionTicks> [-f format]
+jf syncplay seek <ticks> [-f format]
 ```
 
 Output type: `message`
@@ -3975,7 +3967,7 @@ Output type: `message`
 Skip to the next item in the SyncPlay queue.
 
 ```bash
-jf syncplay next [--playlist-item-id <id>] [-f format]
+jf syncplay next [--playlist-item <id>] [-f format]
 ```
 
 Output type: `message`
@@ -3985,7 +3977,7 @@ Output type: `message`
 Go to the previous item in the SyncPlay queue.
 
 ```bash
-jf syncplay previous [--playlist-item-id <id>] [-f format]
+jf syncplay previous [--playlist-item <id>] [-f format]
 ```
 
 Output type: `message`
@@ -4019,7 +4011,7 @@ Output type: `message`
 Add items to the SyncPlay queue.
 
 ```bash
-jf syncplay queue --ids <id1,id2,...> [-f format]
+jf syncplay queue <itemIds...> [-f format]
 ```
 
 Output type: `message`
@@ -4029,7 +4021,7 @@ Output type: `message`
 Replace the SyncPlay queue with new items.
 
 ```bash
-jf syncplay set-queue --ids <id1,id2,...> [--start-ticks <n>] [-f format]
+jf syncplay set-queue <itemIds...> [--start-ticks <n>] [-f format]
 ```
 
 Output type: `message`
