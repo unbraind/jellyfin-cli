@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- Avoid duplicate authentication requests during password setup ([jf-github-2d14d5ab5566-72](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-72.toon))
 - Request-contract tests intermittently record no requests under Bun ([jf-github-2d14d5ab5566-96](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-96.toon))
 - Audit authentication and user discovery in other URL builders ([pm-github-2d14d5ab5566-90](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/pm-github-2d14d5ab5566-90.toon))
 - Audit merge plugin scope, HLS URLs, and server configuration contracts ([jf-qrq1](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-qrq1.toon))
