@@ -6,13 +6,15 @@ status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#70","github_author:qhadron"
 created_at: "2026-09-11T02:15:06Z"
-updated_at: "2026-12-17T16:47:32.110Z"
+updated_at: "2026-12-17T16:53:26.435Z"
 author: pm-github
-comments[4]{created_at,author,text}:
+comments[6]{created_at,author,text}:
   "2026-12-17T16:39:16.773Z",codex-agent,Claimed issue #70. Reproducing legacy-only transport on an isolated loopback stub before changing production code. Comparing the tagged 10.11.11 and 12.4 authorization parsers.
   "2026-12-17T16:42:26.844Z",codex-agent,"Baseline loopback reproduction had 16 expected failures and 26 passes. All six request paths rejected legacy-only credentials with HTTP 401, including both image uploads, downloads, logs, shared requests and local OpenAPI. Both URL printers emitted api_key. In Jellyfin v10.11.11 and v12.4, CustomAuthenticationHandler delegates to AuthService and AuthorizationContext. Both parsers accept URL-decoded Token values and ApiKey independently of EnableLegacyAuthorization."
   "2026-12-17T16:47:22.736Z",codex-agent,"Revert proof in a disposable copy: restoring only the relevant implementations gave 3 expected shared-header/login failures, 8 upload/download/log failures, 3 OpenAPI auth failures, 2 credentialed URL failures, 1 help assertion failure and 1 API reference assertion failure. Restoring the fix gave 49/49 on the linked portable regression set. The compatibility source pointers are the AuthorizationContext, AuthService and CustomAuthenticationHandler files at Jellyfin tags v10.11.11 and v12.4. Legacy headers are gated by EnableLegacyAuthorization even in these tags, while both modern transports work without the setting."
   "2026-12-17T16:47:25.936Z",codex-agent,"Local verification: targeted Vitest 932 passed across 57 files, one existing Bun-only events case skipped and passed in the 97/97 native Bun subset; loopback E2E health preflight plus system info 1/1; linked pm test 1/1 (49 assertions/tests passed). Both npm exec and native bunx passed four cases on each npm pack artifact: baseline 401s and legacy URL queries, fixed API-key/session requests and JSON/TOON URLs. Typecheck, lint, and file length passed. Changelog generation uses changelog:pm and changelog:pm:check in this repository. Full release and coverage gates belong to PR CI."
+  "2026-12-17T16:51:35.603Z",codex-agent,"Initial exact-head CI isolated a Bun 1.3.11 test-order problem. Earlier API unit tests assign global.fetch, so all 14 loopback transport cases received an undefined mock response. The production paths passed their focused loopback and packed proofs. Reproducing with the CI Bun version and isolating the native fetch used by the new fixture. CI run https://github.com/unbraind/jellyfin-cli/actions/runs/50105689248."
+  "2026-12-17T16:53:19.928Z",codex-agent,"Bun 1.3.11 order reproduction: running the v10 API unit tests first gave 57 passes and 14 failures. The loopback fixture now uses Bun.fetch during each test and restores the previous global afterward. The same order passes 71/71, both linked pm commands pass (49/49 and 71/71), and the broader Bun 1.3.11 subset passes 715/715 across 26 files. The 18 transport, URL, help and documentation revert failures were reproduced again. Production code and packed consumer evidence are unchanged."
 files[20]{path,scope}:
   src/api/authorization.ts,project
   src/api/base.ts,project
@@ -34,8 +36,9 @@ files[20]{path,scope}:
   tests/commands/url-printers.test.ts,project
   tests/e2e/cli.test.ts,project
   tests/utils/openapi.test.ts,project
-tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "npm run test:portable -- --maxWorkers=2 tests/api/auth-transport.test.ts tests/commands/url-printers.test.ts tests/commands/documented-options.test.ts",project,codex-agent,"2026-12-17T16:45:08.077Z",local_mutation,fix/jellyfin12-auth-1217
+  bun test --max-concurrency=2 tests/api/new-features-v10.test.ts tests/api/auth-transport.test.ts,project,codex-agent,"2026-12-17T16:52:28.705Z",local_mutation,fix/jellyfin12-auth-1217
 docs[2]{path,scope}:
   docs/api.md,project
   docs/troubleshooting.md,project

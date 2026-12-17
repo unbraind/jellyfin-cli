@@ -24,8 +24,12 @@ const requests: {
 }[] = [];
 let server: Server;
 let serverUrl: string;
+let previousFetch: typeof fetch;
 
 beforeEach(async () => {
+  previousFetch = globalThis.fetch;
+  // Bun runs other API files in this process, and some replace the global fetch.
+  if (process.versions.bun) globalThis.fetch = Bun.fetch;
   requests.length = 0;
   server = createServer(async (request, response) => {
     request.setEncoding('utf8');
@@ -57,6 +61,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  globalThis.fetch = previousFetch;
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
