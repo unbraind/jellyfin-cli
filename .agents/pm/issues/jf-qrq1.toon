@@ -2,11 +2,13 @@ id: jf-qrq1
 title: "Audit merge plugin scope, HLS URLs, and server configuration contracts"
 description: ""
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/jellyfin-cli#87"
 created_at: "2026-12-17T15:25:06.072Z"
-updated_at: "2026-12-17T15:50:40.546Z"
+updated_at: "2026-12-17T16:07:52.994Z"
+closed_at: "2026-12-17T16:07:49.209Z"
+completed_at: "2026-12-17T16:07:19.000Z"
 author: codex-agent
 comments[5]{created_at,author,text}:
   "2026-12-17T15:41:13.007Z",codex-agent,"Reproduced on main using an isolated loopback stub. All four commands posted an Ids JSON body and reported a count. Pinned plugin controllers expose four parameterless POSTs. The 10.11.11 master builders omitted required mediaSourceId without an option, and the video bitrate query was ignored. The legacy video handler is registered but rejects the .m3u8 extension. The saved configuration already passes through unchanged. Plan: require whole-library confirmation, match the HLS controller inputs and document route availability, remove the stale named property while preserving configuration payloads."
@@ -33,4 +35,5 @@ docs[3]{path,scope}:
   docs/api.md,project
   docs/README.md,project
   README.md,project
+close_reason: "Delivered by #91 \"fix(cli): align plugin, HLS, and configuration contracts\" (merged as d9ba554). All required checks passed on the PR head 46ddde3. Verified against Merge Versions plugin 12.0.1 (parameterless handlers: the commands now send bodyless POSTs, take no item IDs and require --confirm for the library-wide change) and Jellyfin 10.11.11 DynamicHlsController (video master uses videoBitRate and mediaSourceId; audio master keeps maxStreamingBitrate). MetadataNetworkPath dropped from the declared type only; update-config passes the supplied JSON through. Eager user discovery in seven other URL printers continues in #90."
 body: "The core API audit in #84 found separate contracts that need their own review.\n\n- **Merge Versions plugin.** The four `videos merge-episodes`, `merge-movies`, `split-episodes`, and `split-movies` actions send `{ \"Ids\": [...] }` and describe an item-scoped operation. The [plugin controller](https://github.com/danieladov/jellyfin-plugin-mergeversions/blob/master/Jellyfin.Plugin.MergeVersions/Api/MergeVersionsController.cs) exposes parameterless handlers that call the manager with a null item filter. Verify supported plugin versions and make the scope and prerequisites explicit. A source comparison or loopback stub can reproduce the mismatch without running those actions on a server.\n- **Media URL builders.** The core OpenAPI in Jellyfin 12.4.0 omits the HLS master URL and legacy HLS URL shapes emitted by `src/api/client.ts` and `src/api/client-ext.ts`. The [10.11.11 HLS controller](https://github.com/jellyfin/jellyfin/blob/v10.11.11/Jellyfin.Api/Controllers/HlsSegmentController.cs) still implements the legacy playlist shape. Verify compatibility per server version for the URL-generation commands, which do not execute the generated URL.\n- **Server configuration.** `src/types/server.ts` still declares `MetadataNetworkPath`. The [stable OpenAPI ServerConfiguration schema](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json) omits it. Check the server configuration workflow and its treatment of older saved configurations.\n\nKeep verification at the relevant plugin, media URL, and configuration boundaries. The #84 change covers the core request workflows for transcode cancellation, Live TV recordings, library paths, and playlists."

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Audit merge plugin scope, HLS URLs, and server configuration contracts ([jf-qrq1](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-qrq1.toon))
 - fix: review legacy Jellyfin routes and payload fields ([jf-github-2d14d5ab5566-84](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-84.toon))
 - fix: align remaining command help and required request bodies ([jf-github-2d14d5ab5566-80](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-80.toon))
 - bug: items apply-match sends no request body ([jf-github-2d14d5ab5566-79](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-79.toon))
