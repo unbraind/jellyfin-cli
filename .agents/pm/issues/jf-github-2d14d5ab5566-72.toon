@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-72
 title: Avoid duplicate authentication requests during password setup
 description: "GH issue #72: https://github.com/unbraind/jellyfin-cli/issues/72 · author @unbraind · created 2026-10-02T18:41:58Z · updated 2026-10-02T18:41:58Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/jellyfin-cli#72","github_author:unbraind"
 created_at: "2026-10-02T18:41:58Z"
-updated_at: "2026-12-17T19:25:18.448Z"
+updated_at: "2026-12-17T19:33:52.269Z"
+closed_at: "2026-12-17T19:33:46.820Z"
+completed_at: "2026-12-17T19:32:10.000Z"
 author: pm-github
 comments[5]{created_at,author,text}:
   "2026-12-17T19:20:14.862Z",codex-agent,"Reproduced on main against a fresh loopback stub: one successful password setup exited 0, performed two POST /Users/AuthenticateByName calls, then looked up users with the second token. Reuse the client holding the first session for GET /Users and keep the existing config serialization."
@@ -21,6 +23,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   bun test --max-concurrency 2 tests/commands/setup-session.test.ts,project,codex-agent,"2026-12-17T19:24:39.169Z",local_mutation,fix/setup-single-auth-1217
 docs[1]{path,scope}:
   docs/api.md,project
+close_reason: "Delivered by #102 \"fix(setup): reuse the first password session\" (merged as f7395b7). All required checks passed on the PR head bdf8e22. Password setup (setup and setup wizard) now builds one client, authenticates once and reuses that session for the user lookup, so one successful setup sends one POST /Users/AuthenticateByName instead of two. API-key setup sends no login; a rejected password still makes one attempt and exits 1 with the same message. Loopback regressions in tests/commands/setup-session.test.ts count the requests; reverting setup.ts fails the three success cases with two logins. Saved settings files are byte-identical to main for the same stub responses. The remaining duplicate logins in config doctor and exact API execution are tracked in #101."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-10-02T18:41:58Z"
