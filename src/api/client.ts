@@ -506,9 +506,10 @@ export class JellyfinApiClient extends JellyfinExtensions {
   async getLiveTvRecommendedPrograms(params?: Parameters<LiveTvApi['getLiveTvRecommendedPrograms']>[0]) { return this.livetv.getLiveTvRecommendedPrograms(params); }
   /**
    * Retrieves or derives live tv recording folders without mutating Jellyfin state.
+   * @param userId - Optional user to use for access and user data.
    * @returns - The typed get live tv recording folders result.
    */
-  async getLiveTvRecordingFolders() { return this.livetv.getLiveTvRecordingFolders(); }
+  async getLiveTvRecordingFolders(userId?: string) { return this.livetv.getLiveTvRecordingFolders(userId); }
   /**
    * Retrieves or derives live tv recording groups without mutating Jellyfin state.
    * @returns - The typed get live tv recording groups result.
@@ -517,9 +518,10 @@ export class JellyfinApiClient extends JellyfinExtensions {
   /**
    * Retrieves or derives live tv recording by id without mutating Jellyfin state.
    * @param id - The id value required by this operation.
+   * @param userId - Optional user to use for access and user data.
    * @returns - The normalized string representation.
    */
-  async getLiveTvRecordingById(id: string) { return this.livetv.getLiveTvRecordingById(id); }
+  async getLiveTvRecordingById(id: string, userId?: string) { return this.livetv.getLiveTvRecordingById(id, userId); }
   /**
    * Performs the delete live tv recording operation through the typed Jellyfin API boundary.
    * @param id - The id value required by this operation.
@@ -528,9 +530,10 @@ export class JellyfinApiClient extends JellyfinExtensions {
   async deleteLiveTvRecording(id: string) { return this.livetv.deleteLiveTvRecording(id); }
   /**
    * Implements discover tuners for the typed Jellyfin CLI runtime.
+   * @param newDevicesOnly - Limit discovery to new tuner devices.
    * @returns - The typed discover tuners result.
    */
-  async discoverTuners() { return this.livetv.discoverTuners(); }
+  async discoverTuners(newDevicesOnly?: boolean) { return this.livetv.discoverTuners(newDevicesOnly); }
   /**
    * Retrieves or derives tuner host types without mutating Jellyfin state.
    * @returns - The typed get tuner host types result.

@@ -213,11 +213,12 @@ export function createConfigCommand(): Command {
   cmd
     .command('test')
     .description('Test connection to Jellyfin server')
-    .option('--name <name>', 'Server name')
+    .option('--name <name>', 'Server name (overrides --server)')
     .option('-f, --format <format>', 'Output format')
-    .action(async function (this: Command, options: ConfigCommandOptions) {
-      const config = getConfig(options.name);
-      const format = resolveConfigRuntimeFormat(this, options);
+    .action(async function (this: Command, options: ConfigCommandOptions & { server?: string }) {
+      const name = options.name ?? options.server;
+      const config = getConfig(name);
+      const format = resolveOutputFormat(this, { format: options.format ?? config.outputFormat ?? 'toon' });
 
       if (!config.serverUrl) {
         console.error(formatError('No server URL configured', format));

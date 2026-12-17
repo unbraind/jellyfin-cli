@@ -6,8 +6,30 @@ status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#80","github_author:unbraind"
 created_at: "2026-12-17T13:26:45Z"
-updated_at: "2026-12-17T13:27:52.790Z"
+updated_at: "2026-12-17T14:15:05.778Z"
 author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-17T14:06:22.886Z",codex-agent,"The baseline docs audit reproduced 38 missing flag spellings. Verified stable OpenAPI 12.4.0. Both named POST routes require JSON, and the same missing body can occur on SyncPlay New, NextItem and PreviousItem. The standalone LibraryApi has no production imports or callers; the library add-path command and its existing API tests use JellyfinExtensions."
+  "2026-12-17T14:12:50.912Z",codex-agent,"Revert proof uses the two contract tests with only each group of implementation edits reset to main, then restores the fixes. Failure counts were docs 1, MessageCommand 2, standalone library removal 1, SyncPlay 7, config profile 1, Discover 5, Live TV command options 5, Live TV client forwarding 3, and report headers 1. Restored tree passed all 22 focused tests. Packed npm exec and bunx both matched the POST path, query, Content-Type, JSON body and explain receipt. Compatibility follow-up: gh:unbraind/jellyfin-cli#84."
+  "2026-12-17T14:14:04.109Z",codex-agent,"Branch protection requires Version Policy, but the existing predicate skips that job on pull_request (including PR #81). Enable the existing version gate on PRs so it can pass on this head; its command and policy are unchanged."
+  "2026-12-17T14:14:46.692Z",codex-agent,"Targeted local gates: 703 portable pass (1 skipped, 42 files), 704 Bun pass (185 skipped, 43 files, live E2E deliberately unconfigured), and 22 focused tests passed through pm test. Typecheck, lint, version policy, file-length policy, and packed npm/Bun consumer probes passed. No coverage or full release gate run locally."
+files[12]{path,scope}:
+  .github/workflows/ci.yml,project
+  src/api/client.ts,project
+  src/api/core-api.ts,project
+  src/api/library.ts,project
+  src/api/livetv.ts,project
+  src/api/syncplay.ts,project
+  src/commands/config.ts,project
+  src/commands/discover.ts,project
+  src/commands/livetv-extended.ts,project
+  src/commands/reports.ts,project
+  tests/commands/command-requests.test.ts,project
+  tests/commands/documented-options.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/documented-options.test.ts tests/commands/command-requests.test.ts",project,codex-agent,"2026-12-17T14:11:50.761Z",local_mutation,fix/command-contracts-1217
+docs[1]{path,scope}:
+  docs/api.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T13:26:45Z"
