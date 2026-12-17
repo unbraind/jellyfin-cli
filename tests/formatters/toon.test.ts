@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { decode } from '@toon-format/toon';
 import {
@@ -250,11 +251,13 @@ describe('toon formatters', () => {
 
   describe('formatConfig', () => {
     it('should format config safely', () => {
+      const fixtureKey = randomUUID();
+      const fixturePassword = randomUUID();
       const config: JellyfinConfig = {
         serverUrl: 'http://localhost:8096',
-        apiKey: 'secret-key-12345',
+        apiKey: fixtureKey,
         username: 'user',
-        password: 'mySecretPassword123',
+        password: fixturePassword,
         userId: 'user-1',
         timeout: 30000,
         outputFormat: 'toon',
@@ -264,8 +267,8 @@ describe('toon formatters', () => {
       expect(result).toContain('http://localhost:8096');
       expect(result).not.toContain('key:');
       expect(result).not.toContain('pw:');
-      expect(result).not.toContain('secret-key-12345');
-      expect(result).not.toContain('mySecretPassword123');
+      expect(result).not.toContain(fixtureKey);
+      expect(result).not.toContain(fixturePassword);
     });
   });
 });
