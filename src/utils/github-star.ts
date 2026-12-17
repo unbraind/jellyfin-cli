@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { createInterface } from 'node:readline';
+import { closeSync } from 'node:fs';
+import { createInterface } from 'node:readline/promises';
+import { isatty } from 'node:tty';
 import { isGithubStarPrompted, isGithubStarred, markGithubStarPrompted, markGithubStarred } from './config.js';
 
 const REPO = 'unbraind/jellyfin-cli';
@@ -26,18 +28,71 @@ function starRepo(): boolean {
   return ghSpawn(['api', '--method', 'PUT', `user/starred/${REPO}`]);
 }
 
-function isTTY(): boolean {
-  return Boolean(process.stdin.isTTY && process.stdout.isTTY);
+/**
+ * Checks whether stdin and stdout can still support an interactive prompt.
+ * @returns Whether the command can ask for an answer.
+ */
+function canPrompt(): boolean {
+  const { stdin: input, stdout: output } = process;
+  return Boolean(input.isTTY && output.isTTY && !input.readableEnded && !input.destroyed);
 }
 
-function prompt(question: string): Promise<string> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => {
-      rl.close();
-      resolve(answer.trim());
-    });
-  });
+/**
+ * Closes a hung-up terminal before older Node versions try to reset it on exit.
+ * @param fd - The descriptor that previously referred to the input terminal.
+ */
+function closeDetachedTerminal(fd: number): void {
+  try {
+    closeSync(fd);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EBADF') throw error;
+  }
+}
+
+/**
+ * Reads an answer and restores terminal mode after an answer or dismissal.
+ * @param question - Text displayed while waiting for input.
+ * @returns The trimmed answer, or undefined if the prompt was dismissed.
+ */
+async function prompt(question: string): Promise<string | undefined> {
+  const { stdin: input, stdout: output } = process;
+  const wasRaw = input.isRaw;
+  const wasTTY = isatty(input.fd);
+  const terminalDisconnected = (): boolean => wasTTY && !isatty(input.fd);
+  const rl = createInterface({ input, output });
+  const controller = new AbortController();
+  const dismiss = (): void => controller.abort();
+  let inputError: Error | undefined;
+  const onError = (error: Error): void => {
+    // A PTY hangup can invalidate stdin before the runtime reports EOF.
+    if (!terminalDisconnected()) inputError = error;
+    dismiss();
+  };
+
+  input.once('close', dismiss);
+  process.once('SIGINT', dismiss);
+  rl.once('SIGINT', dismiss);
+  rl.once('close', dismiss);
+  rl.on('error', onError);
+  try {
+    return (await rl.question(question, { signal: controller.signal })).trim();
+  } catch (error) {
+    if (inputError) throw inputError;
+    if (!controller.signal.aborted) throw error;
+    return undefined;
+  } finally {
+    input.removeListener('close', dismiss);
+    process.removeListener('SIGINT', dismiss);
+    rl.removeListener('SIGINT', dismiss);
+    rl.removeListener('close', dismiss);
+    rl.close();
+    rl.removeListener('error', onError);
+    if (terminalDisconnected()) {
+      closeDetachedTerminal(input.fd);
+    } else if (input.isRaw !== wasRaw) {
+      input.setRawMode(wasRaw ?? false);
+    }
+  }
 }
 
 function printManualStarMessage(reason: string): void {
@@ -54,8 +109,7 @@ function printManualStarMessage(reason: string): void {
  * - The repo has not been starred yet
  */
 export async function promptGithubStar(): Promise<void> {
-  // Skip in non-interactive / piped environments
-  if (!isTTY()) return;
+  if (!canPrompt()) return;
 
   // Check local cache first to avoid slow API calls on every run.
   if (isGithubStarred() || isGithubStarPrompted()) return;
@@ -83,6 +137,7 @@ export async function promptGithubStar(): Promise<void> {
   console.log(`\n⭐  If you find jellyfin-cli useful, please star it on GitHub!`);
   console.log(`   ${REPO_URL}\n`);
   const answer = await prompt('   Star the repo now with gh? [Y/n] ');
+  if (answer === undefined) return;
 
   if (!answer || answer.toLowerCase() === 'y' || answer.toLowerCase() === 'yes') {
     if (starRepo()) {

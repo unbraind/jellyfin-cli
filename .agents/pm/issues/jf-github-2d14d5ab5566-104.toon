@@ -6,8 +6,24 @@ status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#104","github_author:unbraind"
 created_at: "2026-12-17T19:49:36Z"
-updated_at: "2026-12-17T19:50:17.156Z"
+updated_at: "2026-12-17T23:04:45.268Z"
 author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-17T22:51:08.627Z",codex-agent,"Reproduced on main at 82821aa with Node 22.23.4 in a PTY. Ctrl+C left the hook completion marker absent despite exit 0, restored tty state at process exit, and only the three stub gh probes. Plan: follow the setup cancellation lifecycle, preserve the action result, and leave the preference cache unset on dismissal."
+  "2026-12-17T22:57:21.637Z",codex-agent,"Behavioral revert in a disposable copy: with the main implementation restored, Node 22.13.1 and Bun 1.3.11 each failed Ctrl+C and Ctrl+D because the completion marker was absent. Closing the PTY master also failed, with a raw-mode error on each runtime and a native stdio assertion on Node. Independent mutations were rejected for failing to restore an already-raw terminal, treating dismissal as Enter and calling the stub star endpoint, remembering dismissal, emitting extra output, and overwriting the command exit status."
+  "2026-12-17T23:03:16.378Z",codex-agent,"Both linked pm tests passed. Node 22.13.1 and Bun 1.3.11 each passed 22 prompt and hook tests. Bun skipped all 185 live E2E cases with unset service credentials and an isolated configuration directory. The npm-installed and Bun-installed tarball each passed Ctrl+C, Ctrl+D, and closed stdin. The fixture compares command JSON or TOON output and exit status, checks the TTY before runtime shutdown, and requires exactly three read-only stub gh calls for dismissal. Typecheck, lint, version policy, file length, and tracked-file and history privacy checks passed. The separate Node setup PTY Vitest wrapper reached its 100-second timeout on the shared host; its underlying cases are being checked directly."
+  "2026-12-17T23:04:45.266Z",codex-agent,"Follow-up verification: the direct Node 22.13.1 setup fixture passed 32 cancellations and 2 unexpected input errors after the existing Vitest wrapper reached its time limit. The other 35 neighboring Node tests passed. Bun passed all 36 neighboring setup/cache tests with 185 live E2E cases skipped. Both packed consumers passed all three required dismissal cases and matched the built executable. The owner's read-only star-state checks returned HTTP 404 before and after the runs."
+files[5]{path,scope}:
+  src/utils/github-star.ts,project
+  tests/commands/github-star-terminal.test.ts,project
+  tests/fixtures/github-star-terminal.py,project
+  tests/fixtures/github-star-terminal.ts,project
+  tests/utils/github-star.test.ts,project
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/github-star-terminal.test.ts tests/utils/github-star.test.ts tests/commands/cli-github-star-hook.test.ts",project,codex-agent,"2026-12-17T22:56:03.804Z",local_mutation,fix/star-prompt-cancel-1217
+  bun test --max-concurrency=2 tests/commands/github-star-terminal.test.ts tests/utils/github-star.test.ts tests/commands/cli-github-star-hook.test.ts tests/e2e/cli.test.ts,project,codex-agent,"2026-12-17T22:56:12.950Z",local_mutation,fix/star-prompt-cancel-1217
+docs[1]{path,scope}:
+  README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T19:49:36Z"
