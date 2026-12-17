@@ -35,18 +35,21 @@ export type CommandOutputFormatter = Omit<typeof toon, 'toon'>;
  * @param options.server - The server value required by this operation.
  * @param options.explain - The explain value required by this operation.
  * @param purpose - Whether to initialize a request client, build an offline URL, or obtain a token for a URL.
+ * @param existing - The configuration and client already used for command discovery.
+ * @param existing.config - The resolved configuration used by discovery.
+ * @param existing.client - The client holding discovery's authentication attempt.
  * @returns - The typed create api client result.
  */
-export async function createApiClient(options: {
-  format?: string;
-  server?: string;
-  explain?: boolean | string;
-}, purpose: 'request' | 'url' | 'url-with-token' = 'request'): Promise<ClientResult> {
+export async function createApiClient(
+  options: { format?: string; server?: string; explain?: boolean | string },
+  purpose: 'request' | 'url' | 'url-with-token' = 'request',
+  existing?: { config: JellyfinConfig; client: JellyfinApiClient },
+): Promise<ClientResult> {
   if (isExplainModeEnabled(options.explain, process.env[EXPLAIN_ENV_KEY])) {
     process.env[EXPLAIN_ENV_KEY] = '1';
   }
 
-  const config = getConfig(options.server);
+  const config = existing?.config ?? getConfig(options.server);
   if (options.format && !isOutputFormat(options.format)) {
     console.error(
       `Invalid format '${options.format}'. Use one of: toon, json, table, raw, yaml, markdown`,
@@ -75,7 +78,7 @@ export async function createApiClient(options: {
     process.exit(1);
   }
 
-  const client = new JellyfinApiClient(config);
+  const client = existing?.client ?? new JellyfinApiClient(config);
 
   if (purpose === 'url') {
     return { client, format, formatter: createCommandOutputFormatter(format), config };
@@ -83,7 +86,7 @@ export async function createApiClient(options: {
 
   if (!config.apiKey && config.username && config.password) {
     try {
-      await client.authenticate(config.username, config.password);
+      await client.authenticateOnce(config.username, config.password);
     } catch (err) {
       const message = err instanceof JellyfinApiError ? err.message : 'Authentication failed';
       console.error(formatError(`Authentication failed: ${message}`, format));

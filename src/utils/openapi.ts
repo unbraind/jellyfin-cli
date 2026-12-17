@@ -5,6 +5,7 @@ import { tokenizeIntentValue, tokenizePathValue } from './openapi-tokenize.js';
 import {
   fetchOpenApiDocument,
   type OpenApiDocument,
+  type OpenApiFetchOptions,
 } from './openapi-source.js';
 
 export {
@@ -273,11 +274,12 @@ export function matchOperationsForCommandIntent(
 /**
  * Retrieves or derives open api stats without mutating Jellyfin state.
  * @param config - The resolved Jellyfin client configuration.
+ * @param options - Probe options, including the command's current client.
  * @returns - The typed get open api stats result.
  */
-export async function getOpenApiStats(config: JellyfinConfig): Promise<OpenApiStats> {
+export async function getOpenApiStats(config: JellyfinConfig, options?: OpenApiFetchOptions): Promise<OpenApiStats> {
   try {
-    const result = await fetchOpenApiDocument(config);
+    const result = await fetchOpenApiDocument(config, options);
     return {
       available: true,
       sourcePath: result.sourcePath,

@@ -14,6 +14,18 @@ export type { ChapterInfo, PlaybackInfoResponse };
  * Provides core api behavior for the Jellyfin client and command runtime.
  */
 export class CoreApi extends ApiClientBase {
+  private passwordLogin?: Promise<UserDto>;
+
+  /**
+   * Shares one password attempt, including its failure, across a command's consumers.
+   * @param username - The configured Jellyfin username.
+   * @param password - The configured Jellyfin password.
+   * @returns The authenticated user from this client's single attempt.
+   */
+  authenticateOnce(username: string, password: string): Promise<UserDto> {
+    return this.passwordLogin ??= this.authenticate(username, password);
+  }
+
   /**
    * Authenticates a Jellyfin user and installs the issued token on this client.
    * @param username - The Jellyfin username.

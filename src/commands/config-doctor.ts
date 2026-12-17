@@ -246,7 +246,7 @@ export function addConfigDoctorCommand(cmd: Command): void {
 
       try {
         if (authMode === 'username_password') {
-          await client.authenticate(config.username!, config.password!);
+          await client.authenticateOnce(config.username!, config.password!);
         }
         if (authMode !== 'none') {
           await client.getUsers();
@@ -263,7 +263,7 @@ export function addConfigDoctorCommand(cmd: Command): void {
         warnings.push('missing_user_id');
       }
 
-      const openapi = await getOpenApiStats(config);
+      const openapi = await getOpenApiStats(config, { client });
       if (!openapi.available) {
         warnings.push('openapi_schema_not_reachable');
       }

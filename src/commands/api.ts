@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { Command } from 'commander';
+import { JellyfinApiClient } from '../api/client.js';
 import { fetchOpenApiDocumentWithOptions } from '../utils/openapi.js';
 import {
   parseKeyValueOptions,
@@ -122,18 +123,28 @@ function parseBody(
   return body;
 }
 
+/**
+ * Resolves the operation and retains the client used for protected discovery.
+ * @param operationId - Exact OpenAPI operation ID.
+ * @param options - Server and OpenAPI endpoint selectors.
+ * @returns The operation, its source, and the invocation's client and configuration.
+ */
 async function resolveOperation(
   operationId: string,
   options: ApiInputOptions,
-): Promise<{ operation: ResolvedApiOperation; sourceKind: string; document: Awaited<ReturnType<typeof fetchOpenApiDocumentWithOptions>>['document'] }> {
+) {
   const config = getConfig(options.server);
   if (!config.serverUrl) {
     throw new Error('No server URL configured. Use: jf config set --server <url>');
   }
+  const client = new JellyfinApiClient(config);
   const source = await fetchOpenApiDocumentWithOptions(config, {
     endpointPath: options.endpoint,
+    client,
   });
   return {
+    config,
+    client,
     operation: resolveApiOperation(source.document, operationId),
     sourceKind: source.sourceKind,
     document: source.document,
@@ -183,7 +194,7 @@ async function executeOperation(
       'Maximum response bytes',
       format,
     );
-    const { client } = await createApiClient({ format, server: options.server });
+    const { client } = await createApiClient({ format }, 'request', resolved);
     const response = await client.executeOperation(
       prepared.method,
       prepared.path,

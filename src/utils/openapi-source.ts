@@ -55,6 +55,7 @@ export type OpenApiProbeResult = {
 export type OpenApiFetchOptions = {
   endpointPath?: string | undefined;
   officialFallback?: boolean | undefined;
+  client?: CoreApi | undefined;
 };
 
 /** Controls exact official artifact resolution for stable and opted-in preview versions. */
@@ -190,7 +191,7 @@ export function validateOfficialOpenApiArtifactVersion(
  * Resolves Jellyfin OpenAPI from the configured server, then an exact-version official artifact.
  * Credentials are used only for same-origin local probes; official requests are unauthenticated.
  * @param config - Configured server URL, credentials, and request timeout.
- * @param options - Optional custom local path and official-fallback override.
+ * @param options - Optional local path, official-fallback override, and same-server client.
  * @returns The validated document and provenance needed by agent-facing diagnostics.
  */
 export async function fetchOpenApiDocument(
@@ -201,7 +202,10 @@ export async function fetchOpenApiDocument(
 
   const failures: string[] = [];
   const candidates = localPaths(options.endpointPath);
-  let token = config.apiKey;
+  const client = options.client?.getBackendUrl() === config.serverUrl.replace(/\/$/, '')
+    ? options.client
+    : new CoreApi(config);
+  let token = client.getAccessToken();
   let attemptedLogin = false;
   for (const path of candidates) {
     try {
@@ -211,8 +215,7 @@ export async function fetchOpenApiDocument(
           !token && !attemptedLogin && config.username && config.password) {
         attemptedLogin = true;
         await response.body?.cancel();
-        const client = new CoreApi(config);
-        await client.authenticate(config.username, config.password);
+        await client.authenticateOnce(config.username, config.password);
         token = client.getAccessToken();
         response = await fetchText(url, config, token);
       }

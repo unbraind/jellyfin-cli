@@ -169,7 +169,9 @@ Output type: `setup_startup_configuration_updated`
 
 ## config
 
-Manage CLI configuration.
+Manage CLI configuration. With username and password authentication, `jf config doctor` uses one
+login for its credential check and any authenticated requests to the configured OpenAPI endpoint.
+Requests for the official fallback document carry no Jellyfin credentials.
 
 ### config set
 
@@ -3277,6 +3279,10 @@ Output type: `message`
 
 Exact OpenAPI operation access for forward-compatible agent workflows. Prefer the typed command
 groups elsewhere in this reference for routine use.
+
+`api get`, `api mutate`, and executing `api batch` share one password session across protected
+OpenAPI discovery and operation execution. An API key requires no password login. The official
+fallback document is fetched without Jellyfin credentials.
 
 ### api inspect
 
