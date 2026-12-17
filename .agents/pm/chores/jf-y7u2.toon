@@ -1,0 +1,48 @@
+id: jf-y7u2
+title: Consolidate the open Dependabot upgrades
+description: Regenerate both lockfiles for compatible upgrades and investigate the scheduled secret scan.
+type: Chore
+status: open
+priority: 1
+tags[2]: ci,dependencies
+created_at: "2026-12-17T13:43:16.803Z"
+updated_at: "2026-12-17T13:51:33.658Z"
+deadline: "2026-12-18T13:43:16.803Z"
+author: codex-agent
+estimated_minutes: 90
+acceptance_criteria: Account for each Dependabot proposal in one pull request with compatible versions locked for npm and Bun.; Reproduce historical CI failures and preserve secret scanning scope.; Verify local targeted gates and exact-head CI within the assigned cutoff.
+comments[4]{created_at,author,text}:
+  "2026-12-17T13:43:47.377Z",codex-agent,All 15 Dependabot check rollups inspected. PR 77 frozen Bun install rejects the stale bun.lock and npm rejects Vitest 5 alongside coverage-v8 4. The scheduled scan passes both repository scanners then Gitleaks 8.24.3 returns three findings across 181 commits. Older failing job logs returned HTTP 410.
+  "2026-12-17T13:49:23.588Z",codex-agent,"Matched Vitest, its mocker and V8 coverage provider at 5.1.2 with Vite 8.4.4, and regenerated both locks with npm and CI-pinned Bun 1.3.11. Node 22 remains the runtime floor. TypeScript 7 conflicts with typescript-eslint 8.76.0, JSDoc 64 requires Node 22.22.2 or newer supported majors, and Node 26 types exceed the runtime floor. Required CI jobs now call the existing release gate under each installer and npm measures four-dimensional coverage with the existing configuration. Historical scanner cleanup is tracked in jf-rdzd."
+  "2026-12-17T13:51:27.359Z",codex-agent,"Revert proof in disposable snapshots: each original lockfile independently fails its installer against the updated manifest. The acceptance probe checks 13 resolutions across npm and Bun and the six workflows, and rejects each workflow or lockfile reverted independently. Gitleaks 8.24.3 reports one finding when each of the three changed fixture/doc files is independently reverted and zero when restored. The historical scan still reports the three original commits."
+  "2026-12-17T13:51:29.614Z",codex-agent,"Local gates passed: portable npm and native Bun targeted suites 73/73 each across seven files through the pm test runner, release tests 9/9, typecheck, lint, version identity, file length across 162 files, tracked/history scanners, actionlint, both dependency installs and jscpd version. Public production npm audit had zero findings and the full audit had six development findings. Changelog uses this repository’s changelog:pm and changelog:pm:check scripts. Exact-head full suites, package smokes and coverage run in CI."
+files[11]{path,scope}:
+  .github/workflows/auto-release.yml,project
+  .github/workflows/ci.yml,project
+  .github/workflows/codeql.yml,project
+  .github/workflows/commit-quality.yml,project
+  .github/workflows/release.yml,project
+  .github/workflows/secret-scan.yml,project
+  bun.lock,project
+  package-lock.json,project
+  package.json,project
+  tests/formatters/toon.test.ts,project
+  tests/utils/release-checks.test.ts,project
+tests[13]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm ci --ignore-scripts,project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  bun install --frozen-lockfile --ignore-scripts,project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  npm run typecheck,project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  npm run lint,project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run check:version",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run check:file-length",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run test:release",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run check:secrets",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run check:secrets:history",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run changelog:pm",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run changelog:pm:check",project,codex-agent,"2026-12-17T13:49:14.242Z",local_mutation,chore/deps-consolidated-1217
+  "npm run test:portable -- --maxWorkers=2 tests/formatters/toon.test.ts tests/utils/release-checks.test.ts tests/commands/setup.test.ts tests/commands/setup-env-file.test.ts tests/commands/setup-terminal.test.ts tests/commands/output-format-contracts.test.ts tests/formatters/schema-contract.test.ts",project,codex-agent,"2026-12-17T13:49:17.806Z",local_mutation,chore/deps-consolidated-1217
+  bun test --max-concurrency 2 tests/formatters/toon.test.ts tests/utils/release-checks.test.ts tests/commands/setup.test.ts tests/commands/setup-env-file.test.ts tests/commands/setup-terminal.test.ts tests/commands/output-format-contracts.test.ts tests/formatters/schema-contract.test.ts,project,codex-agent,"2026-12-17T13:49:20.639Z",local_mutation,chore/deps-consolidated-1217
+docs[2]{path,scope}:
+  docs/release-readiness.md,project
+  docs/troubleshooting.md,project
+body: Consolidate the open dependency and workflow updates in jellyfin-cli.

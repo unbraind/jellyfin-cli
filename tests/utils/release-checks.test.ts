@@ -5,6 +5,7 @@ import {
   findLineViolations,
   findSecretFindings,
 } from '../../src/utils/release-checks.js';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -40,7 +41,8 @@ const b = 2; // trailing comment
     mkdirSync(tmpDir, { recursive: true });
 
     const badFile = join(tmpDir, 'bad.env');
-    writeFileSync(badFile, 'JELLYFIN_API_KEY=abcdef1234567890abcdef1234567890\n', 'utf-8');
+    const fixtureKey = randomUUID().replaceAll('-', '');
+    writeFileSync(badFile, `JELLYFIN_API_KEY=${fixtureKey}\n`, 'utf-8');
 
     const safeFile = join(tmpDir, 'safe.env');
     writeFileSync(safeFile, 'JELLYFIN_API_KEY=your-api-key\n', 'utf-8');
