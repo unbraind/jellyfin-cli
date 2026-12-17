@@ -107,9 +107,7 @@ export class ImagesApi extends ApiClientBase {
     formData.append('data', imageData);
     const response = await fetch(`${this.getBackendUrl()}/Items/${itemId}/Images`, {
       method: 'POST',
-      headers: {
-        'X-Emby-Token': this.apiKey ?? '',
-      },
+      headers: { Authorization: this.getAuthorization() },
       body: formData,
     });
     if (!response.ok) {
@@ -150,9 +148,7 @@ export class ImagesApi extends ApiClientBase {
     formData.append('data', imageData);
     const response = await fetch(`${this.getBackendUrl()}/Users/${userId}/Images/${imageType}`, {
       method: 'POST',
-      headers: {
-        'X-Emby-Token': this.apiKey ?? '',
-      },
+      headers: { Authorization: this.getAuthorization() },
       body: formData,
     });
     if (!response.ok) {

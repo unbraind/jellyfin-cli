@@ -125,7 +125,7 @@ describe('JellyfinApiClient Missing Lines', () => {
 
     const itemFile = client.getItemFileUrl('item-1');
     expect(itemFile).toContain('/Items/item-1/File');
-    expect(itemFile).toContain('api_key=k');
+    expect(itemFile).toContain('ApiKey=k');
 
     const kodiNoParent = client.getKodiStrmUrl('movies', '123');
     expect(kodiNoParent).toContain('/Kodi/movies/123/file.strm');

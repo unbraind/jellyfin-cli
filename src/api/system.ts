@@ -33,7 +33,7 @@ export class SystemApi extends ApiClientBase {
    */
   async getSystemLogFile(name: string): Promise<string> {
     const response = await fetch(`${this.getBackendUrl()}/System/Logs/Log?name=${encodeURIComponent(name)}`, {
-      headers: { 'X-Emby-Token': this.apiKey ?? '' },
+      headers: { Authorization: this.getAuthorization() },
     });
     if (!response.ok) {
       throw new Error(`Failed to get log file: ${response.status}`);

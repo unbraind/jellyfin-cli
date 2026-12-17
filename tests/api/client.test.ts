@@ -74,7 +74,7 @@ describe('JellyfinApiClient', () => {
         expect.objectContaining({
           method: 'GET',
           headers: expect.objectContaining({
-            'X-Emby-Token': 'test-api-key',
+            Authorization: expect.stringContaining(', Token="test-api-key"'),
           }),
         })
       );

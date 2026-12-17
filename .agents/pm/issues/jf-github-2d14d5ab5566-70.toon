@@ -1,0 +1,52 @@
+id: jf-github-2d14d5ab5566-70
+title: "feat: support Jellyfin 12.0+'s auth method"
+description: "GH issue #70: https://github.com/unbraind/jellyfin-cli/issues/70 · author @qhadron · created 2026-09-11T02:15:06Z · updated 2026-12-13T22:47:35Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#70","github_author:qhadron"
+created_at: "2026-09-11T02:15:06Z"
+updated_at: "2026-12-17T16:47:32.110Z"
+author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-17T16:39:16.773Z",codex-agent,Claimed issue #70. Reproducing legacy-only transport on an isolated loopback stub before changing production code. Comparing the tagged 10.11.11 and 12.4 authorization parsers.
+  "2026-12-17T16:42:26.844Z",codex-agent,"Baseline loopback reproduction had 16 expected failures and 26 passes. All six request paths rejected legacy-only credentials with HTTP 401, including both image uploads, downloads, logs, shared requests and local OpenAPI. Both URL printers emitted api_key. In Jellyfin v10.11.11 and v12.4, CustomAuthenticationHandler delegates to AuthService and AuthorizationContext. Both parsers accept URL-decoded Token values and ApiKey independently of EnableLegacyAuthorization."
+  "2026-12-17T16:47:22.736Z",codex-agent,"Revert proof in a disposable copy: restoring only the relevant implementations gave 3 expected shared-header/login failures, 8 upload/download/log failures, 3 OpenAPI auth failures, 2 credentialed URL failures, 1 help assertion failure and 1 API reference assertion failure. Restoring the fix gave 49/49 on the linked portable regression set. The compatibility source pointers are the AuthorizationContext, AuthService and CustomAuthenticationHandler files at Jellyfin tags v10.11.11 and v12.4. Legacy headers are gated by EnableLegacyAuthorization even in these tags, while both modern transports work without the setting."
+  "2026-12-17T16:47:25.936Z",codex-agent,"Local verification: targeted Vitest 932 passed across 57 files, one existing Bun-only events case skipped and passed in the 97/97 native Bun subset; loopback E2E health preflight plus system info 1/1; linked pm test 1/1 (49 assertions/tests passed). Both npm exec and native bunx passed four cases on each npm pack artifact: baseline 401s and legacy URL queries, fixed API-key/session requests and JSON/TOON URLs. Typecheck, lint, and file length passed. Changelog generation uses changelog:pm and changelog:pm:check in this repository. Full release and coverage gates belong to PR CI."
+files[20]{path,scope}:
+  src/api/authorization.ts,project
+  src/api/base.ts,project
+  src/api/client-ext.ts,project
+  src/api/client.ts,project
+  src/api/images.ts,project
+  src/api/library.ts,project
+  src/api/system.ts,project
+  src/commands/items-metadata.ts,project
+  src/commands/media-urls.ts,project
+  src/utils/openapi-source.ts,project
+  tests/api/auth-transport.test.ts,project
+  tests/api/client-full.test.ts,project
+  tests/api/client-missing-lines.test.ts,project
+  tests/api/client.test.ts,project
+  tests/api/new-features-v4.test.ts,project
+  tests/commands/documented-options.test.ts,project
+  tests/commands/plugin-hls-config.test.ts,project
+  tests/commands/url-printers.test.ts,project
+  tests/e2e/cli.test.ts,project
+  tests/utils/openapi.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/api/auth-transport.test.ts tests/commands/url-printers.test.ts tests/commands/documented-options.test.ts",project,codex-agent,"2026-12-17T16:45:08.077Z",local_mutation,fix/jellyfin12-auth-1217
+docs[2]{path,scope}:
+  docs/api.md,project
+  docs/troubleshooting.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-09-11T02:15:06Z"
+github_link_only: false
+github_number: 70
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-13T22:47:35Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/70"
+body: "### Problem statement\n\nhttps://github.com/jellyfin/jellyfin/pull/15559\n\nCurrently `X-Emby-Token` is used for API key auth. Example:\nhttps://github.com/unbraind/jellyfin-cli/blob/1c5348c673bbbdf7c5d21792d2cd259e884162a0/src/api/base.ts#L257-L259\n\nSupport is being dropped in 12.0: https://gist.github.com/nielsvanvelzen/ea047d9028f676185832e51ffaf12a6f\n```bash\n# Old header (what the CLI sends) → 401\ncurl -s -o /dev/null -w \"%{http_code}\\n\" \\\n  \"https://<server>/Users\" -H \"X-Emby-Token: <apiKey>\"\n# → 401\n\n# New header (Jellyfin 12 requires) → 200\ncurl -s -o /dev/null -w \"%{http_code}\\n\" \\\n  \"https://<server>/Users\" -H \"Authorization: MediaBrowser Token=<apiKey>\"\n# → 200\n\n# Sending BOTH headers also works (see proposed solution)\ncurl -s -o /dev/null -w \"%{http_code}\\n\" \\\n  \"https://<server>/Users\" \\\n  -H \"X-Emby-Token: <apiKey>\" \\\n  -H \"Authorization: MediaBrowser Token=<apiKey>\"\n```\n\n### Proposed solution\n\nSend the new `Authorization: MediaBrowser Token=<key>` header in addition to the existing `X-Emby-Token` header.\n\nExample diff for src/api/base.ts:\n```diff\n     const headers: Record<string, string> = {\n       Authorization: this.clientAuthorization,\n     };\n     if (contentType) {\n       headers['Content-Type'] = contentType;\n     }\n \n     if (this.apiKey) {\n       headers['X-Emby-Token'] = this.apiKey;\n+      headers['Authorization'] = `MediaBrowser Token=${this.apiKey}`;\n     }\n```\n\nA search for `X-Emby-Token` should reveal all files that need to change: https://github.com/search?q=repo%3Aunbraind%2Fjellyfin-cli+X-Emby-Token&type=code\n\n### Alternatives considered\n\nWorkaround: set `EnableLegacyAuthorization` to `true` for Jellyfin 12.0. In Jellyfin's `Server/config`:\n```diff\n-   <EnableLegacyAuthorization>false</EnableLegacyAuthorization>\n+   <EnableLegacyAuthorization>true</EnableLegacyAuthorization>\n```\n\nAccording to the jellyfin PR I liked above, this workaround will no longer function in future versions:\n> We'll remove this configuration option (and the authorization methods) in a future release, likely 10.13.\n\n### Additional context\n\n_No response_"

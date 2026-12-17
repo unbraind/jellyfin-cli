@@ -126,7 +126,7 @@ export function attachMediaUrlCommands(cmd: Command): void {
       } catch (err) { handleError(err, format); }
     });
 
-  cmd.command('item-file-url <itemId>').description('Print a direct item file URL (requires an API key or username and password)')
+  cmd.command('item-file-url <itemId>').description('Print a direct item file URL with an ApiKey query credential (requires an API key or username and password)')
     .option('-f, --format <format>', 'Output format')
     .action(async (itemId, options) => {
       const { client, format, formatter } = await createApiClient(options, 'url-with-token');

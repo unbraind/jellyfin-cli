@@ -188,7 +188,7 @@ export class LibraryApi extends ApiClientBase {
    */
   async getItemDownload(itemId: string): Promise<Blob> {
     const response = await fetch(`${this.getBackendUrl()}/Items/${itemId}/Download`, {
-      headers: { 'X-Emby-Token': this.apiKey ?? '' },
+      headers: { Authorization: this.getAuthorization() },
     });
     if (!response.ok) {
       throw new Error(`Download failed: ${response.status}`);

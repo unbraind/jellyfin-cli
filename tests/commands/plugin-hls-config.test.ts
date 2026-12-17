@@ -34,7 +34,7 @@ beforeEach(async () => {
     request.setEncoding('utf8');
     let body = '';
     for await (const chunk of request) body += chunk;
-    const token = request.headers['x-emby-token']?.toString();
+    const token = /^MediaBrowser .+, Token="([^"]*)"$/u.exec(request.headers.authorization ?? '')?.[1];
     requests.push({ method: request.method, url: request.url, body, token });
     if (token !== 'stub-token') {
       response.writeHead(401).end();

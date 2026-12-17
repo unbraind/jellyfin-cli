@@ -64,7 +64,7 @@ describe('JellyfinApiClient - Full Coverage Tests', () => {
       expect(mockFetch).toHaveBeenLastCalledWith(
         'http://localhost:8096/Users',
         expect.objectContaining({
-          headers: expect.objectContaining({ 'X-Emby-Token': 'token123' }),
+          headers: expect.objectContaining({ Authorization: expect.stringContaining(', Token="token123"') }),
         }),
       );
     });
