@@ -1,0 +1,38 @@
+id: jf-github-2d14d5ab5566-73
+title: Handle cancellation consistently in non-secret setup prompts
+description: "GH issue #73: https://github.com/unbraind/jellyfin-cli/issues/73 · author @unbraind · created 2026-10-02T19:16:26Z · updated 2026-10-02T19:16:26Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/jellyfin-cli#73","github_author:unbraind"
+created_at: "2026-10-02T19:16:26Z"
+updated_at: "2026-12-17T19:55:54.189Z"
+author: pm-github
+comments[5]{created_at,author,text}:
+  "2026-12-17T19:45:39.073Z",codex-agent,"Reproduced on main d1c7f6f in a real PTY with isolated settings. Node 22.23.4 and Bun 1.4.5 exited 1 at the server URL prompt on Ctrl+C and emitted AbortError. Plan: share one prompt and one cancellation handler across setup and its wizard alias, and defer all Jellyfin traffic until prompt collection completes."
+  "2026-12-17T19:50:55.059Z",codex-agent,"Node 22.23.4 and Bun 1.4.5 passed 32 cancellation cases each. Both wizard entry points cover Ctrl+C and Ctrl+D at all seven prompts, with separate process SIGINT and terminal hangup cases. Each asserts exit 130, exact JSON or TOON stderr, no settings write, and zero loopback requests. The shared post-command GitHub star prompt has a separate unresolved-promise defect tracked in GitHub #104."
+  "2026-12-17T19:55:21.555Z",codex-agent,"Behavioral revert proofs used disposable copies. Main setup restored: URL Ctrl+C exited 1 with AbortError on Node and Bun. Early discovery made auth-choice cancellation send GET /System/Info/Public. Removing the readline close listener made closed stdin exit 0. Removing the process SIGINT listener made the child terminate by signal. Omitting readline cleanup left raw mode enabled before process exit. Mutating the selected format or exit status failed the structured-output and status assertions. Swallowing a synthetic input failure returned 130 instead of propagating its error with exit 1. Adding a second authentication call failed all three password success session regressions."
+  "2026-12-17T19:55:24.952Z",codex-agent,The PTY parent checks the terminal flags when the device remains connected. A preload checks raw mode before runtime exit and exercises an unexpected stdin error for each entry point. The npm-installed and Bun-installed tarball each passed 32 cancellation cases and six credential cases using loopback only.
+  "2026-12-17T19:55:48.510Z",codex-agent,"An additional mutation that wrote a partial profile at cancellation failed the no-settings assertion. Restored source passed the PTY suite on Node and Bun: 32 cancellation cases, two unexpected input errors, and six credential cases per runtime. Targeted Node 22 Vitest and Bun each passed 60 tests. Bun skipped all 185 live E2E cases. Both linked pm commands passed. Typecheck, lint, version policy, file-length and changelog checks passed locally."
+files[4]{path,scope}:
+  src/commands/setup.ts,project
+  tests/commands/setup-terminal.test.ts,project
+  tests/fixtures/setup-terminal-input.ts,project
+  tests/fixtures/setup-terminal.py,project
+tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  python3 tests/fixtures/setup-terminal.py --cancel node --import tsx src/cli.ts,project,100,codex-agent,"2026-12-17T19:50:35.799Z",local_mutation,fix/setup-prompt-cancel-1217
+  python3 tests/fixtures/setup-terminal.py --cancel bun src/cli.ts,project,100,codex-agent,"2026-12-17T19:50:45.021Z",local_mutation,fix/setup-prompt-cancel-1217
+docs[2]{path,scope}:
+  docs/api.md,project
+  docs/security.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-02T19:16:26Z"
+github_link_only: false
+github_number: 73
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-02T19:16:26Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/73"
+body: "## Confirmed behavior\nWith Node 24.19.0 and a real Unix PTY, start `jf setup` using an empty temporary configuration directory and press Ctrl+C at the first server-URL prompt. The process exits 1 with an AbortError diagnostic instead of a structured cancellation response. No real server or credentials are needed.\n\nThe current plain prompt branch uses readline/promises without a cancellation/cleanup boundary. Server URL, default output format and timeout prompts occur outside the authentication-prompt handler. Supported-runtime behavior should also be checked on Node 22 and Bun rather than inferred from Node 24.\n\n## Scope\nThis concerns non-secret setup prompts and predates the hidden-credential change in PR #71. That PR's documentation is being narrowed to the credential prompts it actually guarantees. This issue preserves the broader UX/agent-output follow-up instead of claiming it is already solved.\n\n## Expected / acceptance\n- Treat cancellation consistently across all setup prompts, preserving structured error formats and a documented nonzero exit status.\n- Restore terminal state on cancellation, EOF and errors.\n- Add PTY tests for URL, output-format, timeout, auth-choice and username prompts, including the wizard alias and supported runtimes.\n- Avoid saving partial configuration or initiating authentication after cancellation.\n\nRelated review: https://github.com/unbraind/jellyfin-cli/pull/71#discussion_r4168934877 . Searched open and closed issues/PRs for cancellation and AbortError; no matching standalone issue found."

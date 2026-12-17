@@ -4,6 +4,7 @@ import json
 import os
 import pty
 import select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,7 @@ class MockServer(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         """Validate the synthetic key before returning users."""
+        self.server.requests.append(self.path)
         if self.path == "/System/Info/Public":
             self.respond({"ServerName": "Mock", "Version": "10.11.11", "Id": "mock"})
         elif self.path == "/Users":
@@ -43,6 +45,7 @@ class MockServer(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         """Validate that password editing preserved the intended value."""
+        self.server.requests.append(self.path)
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
         if self.path == "/Users/AuthenticateByName" and body.get("Pw") == PASSWORD:
             self.respond({"User": {"Id": "test-user", "Name": "test"}, "AccessToken": "mock-access-token"})
@@ -50,7 +53,7 @@ class MockServer(http.server.BaseHTTPRequestHandler):
             self.respond({}, 401)
 
 
-def run_case(runtime, mode, redirected=False, alias=False):
+def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
     """Check secrecy, successful values, and terminal restoration on each exit."""
     master, slave = pty.openpty()
     initial = termios.tcgetattr(slave)
@@ -70,21 +73,25 @@ def run_case(runtime, mode, redirected=False, alias=False):
         os.chmod(gh, 0o755)
         env["SETUP_TERMINAL_ISOLATED_GH_LOG"] = gh_calls_path
         env["PATH"] = bin_dir + os.pathsep + env.get("PATH", os.defpath)
-        env.update(HOME=home, JELLYFIN_CONFIG_DIR=home, NO_PROXY="127.0.0.1,localhost")
-        with tempfile.TemporaryFile() as stdout:
-            args = runtime + ["setup"] + (["wizard"] if alias else []) + [
-                "--server", f"http://127.0.0.1:{server.server_port}",
-                "--format", "json"]
-            if not alias:
+        env.update(HOME=home, XDG_CONFIG_HOME=home, JELLYFIN_CONFIG_DIR=home, NO_PROXY="127.0.0.1,localhost")
+        with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+            url = f"http://127.0.0.1:{server.server_port}"
+            format_name = "toon" if alias and cancel_at else "json"
+            args = runtime + ["setup"] + (["wizard"] if alias else []) + ["--format", format_name]
+            if not cancel_at:
+                args += ["--server", url]
+            if not alias and not cancel_at:
                 args += ["--output-format", "json", "--timeout", "1000"]
+            server.requests.clear()
             proc = subprocess.Popen(args, stdin=slave, stdout=stdout if redirected else slave,
-                                    stderr=slave, env=env)
+                                    stderr=stderr, env=env)
 
             def capture():
                 """Read available terminal output and redirected stdout without blocking."""
-                if select.select([master], [], [], 0.05)[0]:
+                if master is not None and select.select([master], [], [], 0.05)[0]:
                     terminal_output.extend(os.read(master, 65536))
-                return bytes(terminal_output) + os.pread(stdout.fileno(), 1000000, 0)
+                return (bytes(terminal_output) + os.pread(stdout.fileno(), 1000000, 0)
+                        + os.pread(stderr.fileno(), 1000000, 0))
 
             def wait_for(marker):
                 """Fail quickly if the CLI never reaches the expected prompt."""
@@ -97,6 +104,47 @@ def run_case(runtime, mode, redirected=False, alias=False):
                 raise AssertionError(f"Missing prompt {marker!r} in {mode}: {capture()!r}")
 
             try:
+                if cancel_at:
+                    prompts = [
+                        (b"Enter Jellyfin server URL", url.encode()),
+                        (b"Default output format", b"yaml"),
+                        (b"Request timeout", b"1000"),
+                        (b"Authentication method", b"2" if cancel_at == b"Enter API Key:" else b"1"),
+                    ]
+                    if cancel_at in (b"Enter Username:", b"Enter Password:"):
+                        prompts.append((b"Enter Username:", b"test"))
+                    if cancel_at in (b"Enter API Key:", b"Enter Password:"):
+                        prompts.append((cancel_at, b""))
+                    for marker, answer in prompts:
+                        wait_for(marker)
+                        if marker == cancel_at:
+                            break
+                        os.write(master, answer + b"\n")
+                    if mode == "hangup":
+                        os.close(master)
+                        master = None
+                    elif mode == "signal":
+                        proc.send_signal(signal.SIGINT)
+                    else:
+                        os.write(master, {"interrupt": b"\x03", "eof": b"\x04", "error": b"!"}[mode])
+                    code = proc.wait(timeout=5)
+                    diagnostic = os.pread(stderr.fileno(), 1000000, 0).decode()
+                    expected_code = 1 if mode == "error" else 130
+                    assert code == expected_code, f"{cancel_at!r} {mode} exited {code}: {diagnostic!r}"
+                    if mode == "error":
+                        assert "Synthetic setup input failure." in diagnostic, diagnostic
+                        assert "Setup cancelled." not in diagnostic, diagnostic
+                    elif format_name == "json":
+                        assert json.loads(diagnostic) == {"error": "Setup cancelled."}, diagnostic
+                    else:
+                        assert diagnostic == "type: error\ndata:\n  error: Setup cancelled.\n"
+                    assert "error: setup left stdin in raw mode" not in diagnostic.lower(), diagnostic
+                    assert not server.requests, f"{cancel_at!r} {mode} sent requests: {server.requests!r}"
+                    assert not os.path.exists(os.path.join(home, "settings.json"))
+                    assert not os.path.exists(gh_calls_path)
+                    if master is not None:
+                        assert termios.tcgetattr(slave) == initial, f"Terminal not restored at {cancel_at!r}"
+                    return
                 if alias:
                     wait_for(b"Default output format")
                     os.write(master, b"json\n")
@@ -155,17 +203,34 @@ def run_case(runtime, mode, redirected=False, alias=False):
                 if proc.poll() is None:
                     proc.kill()
                     proc.wait()
-    os.close(master)
-    os.close(slave)
+                if master is not None:
+                    os.close(master)
+                os.close(slave)
 
 
 server = http.server.HTTPServer(("127.0.0.1", 0), MockServer)
+server.requests = []
 threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
-    for case in ("key", "password", "interrupt", "eof", "empty"):
-        run_case(sys.argv[1:], case, alias=case == "password")
-    run_case(sys.argv[1:], "key", redirected=True)
-    print("6 terminal cases passed: key, password, interrupt, EOF, empty input, redirected stdout")
+    if sys.argv[1] == "--cancel":
+        runtime = sys.argv[2:]
+        preload = "--preload" if os.path.basename(runtime[0]) == "bun" else "--import"
+        fixture = os.path.join(os.path.dirname(__file__), "setup-terminal-input.ts")
+        runtime = runtime[:-1] + [preload, os.path.abspath(fixture), runtime[-1]]
+        for alias in (False, True):
+            for prompt in (b"Enter Jellyfin server URL", b"Default output format", b"Request timeout",
+                           b"Authentication method", b"Enter Username:", b"Enter API Key:", b"Enter Password:"):
+                for case in ("interrupt", "eof"):
+                    run_case(runtime, case, alias=alias, cancel_at=prompt)
+            for case in ("signal", "hangup"):
+                run_case(runtime, case, redirected=True, alias=alias, cancel_at=b"Enter Jellyfin server URL")
+            run_case(runtime, "error", alias=alias, cancel_at=b"Enter Jellyfin server URL")
+        print("32 setup cancellation cases passed, plus 2 unexpected input error cases")
+    else:
+        for case in ("key", "password", "interrupt", "eof", "empty"):
+            run_case(sys.argv[1:], case, alias=case == "password")
+        run_case(sys.argv[1:], "key", redirected=True)
+        print("6 terminal cases passed: key, password, interrupt, EOF, empty input, redirected stdout")
 finally:
     server.shutdown()
     server.server_close()

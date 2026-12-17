@@ -3,7 +3,14 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-it.skipIf(process.platform === 'win32')('keeps setup credentials hidden in a real terminal and restores input modes', async () => {
+it.skipIf(process.platform === 'win32').each([
+  { behavior: 'keeps setup credentials hidden and restores input modes', args: [], count: '6 terminal cases passed' },
+  {
+    behavior: 'cancels every setup prompt without side effects',
+    args: ['--cancel'],
+    count: '32 setup cancellation cases passed, plus 2 unexpected input error cases',
+  },
+])('$behavior in a real terminal', async ({ args, count }) => {
   const runtime = process.versions.bun
     ? [process.execPath, 'src/cli.ts']
     : [process.execPath, '--import', 'tsx', 'src/cli.ts'];
@@ -24,7 +31,7 @@ it.skipIf(process.platform === 'win32')('keeps setup credentials hidden in a rea
     ].join('\n'), { mode: 0o755 });
     // Use the repository's Bun/Node subprocess boundary: unrelated Bun tests
     // mock node:child_process.spawnSync globally and must not replace this PTY.
-    const child = Bun.spawn(['python3', 'tests/fixtures/setup-terminal.py', ...runtime], {
+    const child = Bun.spawn(['python3', 'tests/fixtures/setup-terminal.py', ...args, ...runtime], {
       env: {
         ...process.env,
         PATH: `${hostBin}${delimiter}${process.env.PATH ?? ''}`,
@@ -41,7 +48,7 @@ it.skipIf(process.platform === 'win32')('keeps setup credentials hidden in a rea
     ]);
     expect(stderr).toBe('');
     expect(code).toBe(0);
-    expect(stdout).toContain('6 terminal cases passed');
+    expect(stdout).toContain(count);
     expect(existsSync(hostGhCalls)).toBe(false);
   } finally {
     rmSync(hostBin, { recursive: true, force: true });

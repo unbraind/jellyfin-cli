@@ -6,6 +6,7 @@ import { JellyfinApiClient, JellyfinApiError } from '../api/client.js';
 import { saveConfig, getConfig, getSettingsPath, listServers } from '../utils/config.js';
 import { formatOutput } from '../formatters/index.js';
 import { isOutputFormat, outputFormatChoices, parseOutputFormat } from '../utils/output-format.js';
+import type { OutputFormat } from '../types/index.js';
 import {
   isValidServerUrl,
   sanitizeServerAddress,
@@ -30,52 +31,43 @@ type SetupCommandOptions = FormatOptions & {
   username?: string | undefined;
 };
 
-class MutedOutput extends Writable {
-  private muted = false;
-
-  public setMuted(state: boolean): void {
-    this.muted = state;
-  }
-
-  public override _write(
-    chunk: string | Uint8Array,
-    encoding: BufferEncoding,
-    callback: (error?: Error | null) => void,
-  ): void {
-    if (!this.muted) {
-      output.write(chunk, encoding);
-    }
-    callback();
-  }
-}
-
+/**
+ * Reads one answer, cancelling on interrupt or EOF and restoring the terminal on exit.
+ * @param question - Text displayed before reading the answer.
+ * @param hidden - Whether to suppress terminal echo.
+ * @returns The answer as entered.
+ */
 async function prompt(question: string, hidden = false): Promise<string> {
-  if (hidden) {
-    const hiddenOutput = new MutedOutput();
-    // The wrapper has no isTTY flag. Select terminal mode from stdin so
-    // readline disables kernel echo even when stdout is redirected.
-    const wasRaw = input.isRaw;
-    const rl = readline.createInterface({ input, output: hiddenOutput, terminal: input.isTTY });
-    const controller = new AbortController();
-    const cancel = (): void => controller.abort();
-    rl.once('SIGINT', cancel);
-    rl.once('close', cancel);
-    hiddenOutput.setMuted(true);
-    try {
-      process.stdout.write(question);
-      return await rl.question('', { signal: controller.signal });
-    } finally {
-      rl.removeListener('SIGINT', cancel);
-      rl.removeListener('close', cancel);
-      rl.close();
-      if (input.isTTY && input.isRaw !== wasRaw) input.setRawMode(wasRaw ?? false);
-      process.stdout.write('\n');
-    }
-  } else {
-    const rl = readline.createInterface({ input, output });
-    const answer = await rl.question(question);
+  const promptOutput = hidden ? new Writable({ write(_chunk, _encoding, done) { done(); } }) : output;
+  const wasRaw = input.isRaw;
+  // stdin owns terminal mode even when stdout is redirected or muted.
+  const rl = readline.createInterface({ input, output: promptOutput, terminal: input.isTTY });
+  const controller = new AbortController();
+  const cancel = (): void => controller.abort();
+  let inputError: Error | undefined;
+  const onError = (error: Error): void => {
+    // Closing a hung-up PTY can emit a setRawMode error after stdin reaches EOF.
+    if (input.readableEnded) return;
+    inputError = error;
+    cancel();
+  };
+  process.once('SIGINT', cancel);
+  rl.once('SIGINT', cancel);
+  rl.once('close', cancel);
+  rl.on('error', onError);
+  try {
+    if (hidden) output.write(question);
+    return await rl.question(hidden ? '' : question, { signal: controller.signal });
+  } catch (error) {
+    throw inputError ?? error;
+  } finally {
+    process.removeListener('SIGINT', cancel);
+    rl.removeListener('SIGINT', cancel);
+    rl.removeListener('close', cancel);
     rl.close();
-    return answer;
+    rl.removeListener('error', onError);
+    if (input.isTTY && !input.readableEnded && input.isRaw !== wasRaw) input.setRawMode(wasRaw ?? false);
+    if (hidden) output.write('\n');
   }
 }
 
@@ -93,9 +85,13 @@ function configureSetupCommandOptions(cmd: Command): Command {
     .option('--non-interactive', 'Do not prompt for missing values');
 }
 
-async function runSetup(thisCommand: Command, options: SetupCommandOptions): Promise<void> {
+/**
+ * Collects and validates setup values before contacting Jellyfin or saving settings.
+ * @param options - The setup command options.
+ * @param runtimeFormat - The format for this invocation's results and errors.
+ */
+async function runSetup(options: SetupCommandOptions, runtimeFormat: OutputFormat): Promise<void> {
   const existingConfig = getConfig(options.name);
-  const runtimeFormat = resolveOutputFormat(thisCommand, options);
   let outputFormatInput = options.outputFormat;
   let persistedOutputFormat = parseOutputFormat(outputFormatInput, existingConfig.outputFormat ?? 'toon');
   let timeout = options.timeout ? parseInt(options.timeout, 10) : existingConfig.timeout ?? 30000;
@@ -177,6 +173,16 @@ async function runSetup(thisCommand: Command, options: SetupCommandOptions): Pro
     process.exit(1);
   }
 
+  if (!apiKey && !username && !password && isInteractive) {
+    const authMethod = await prompt('Authentication method [1] Username/Password [2] API Key (1/2): ');
+    if (authMethod === '2') {
+      apiKey = await prompt('Enter API Key: ', true);
+    } else {
+      username = await prompt('Enter Username: ');
+      password = await prompt('Enter Password: ', true);
+    }
+  }
+
   const client = new JellyfinApiClient({ serverUrl, timeout: 10000 });
   let publicInfo;
   try {
@@ -196,22 +202,6 @@ async function runSetup(thisCommand: Command, options: SetupCommandOptions): Pro
   } catch {
     console.error(formatOutput({ error: `Could not connect to server at ${serverUrl}` }, runtimeFormat, 'error'));
     process.exit(1);
-  }
-
-  if (!apiKey && !username && !password && isInteractive) {
-    try {
-      const authMethod = await prompt('Authentication method [1] Username/Password [2] API Key (1/2): ');
-      if (authMethod === '2') {
-        apiKey = await prompt('Enter API Key: ', true);
-      } else {
-        username = await prompt('Enter Username: ');
-        password = await prompt('Enter Password: ', true);
-      }
-    } catch (error) {
-      if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
-      console.error(formatOutput({ error: 'Setup cancelled.' }, runtimeFormat, 'error'));
-      process.exit(130);
-    }
   }
 
   const setupClient = new JellyfinApiClient({ serverUrl, apiKey, userId });
@@ -276,6 +266,21 @@ async function runSetup(thisCommand: Command, options: SetupCommandOptions): Pro
 }
 
 /**
+ * Applies the same cancellation boundary to both entry points of the wizard.
+ * @param options - The setup command options.
+ */
+async function setupAction(this: Command, options: SetupCommandOptions): Promise<void> {
+  const runtimeFormat = resolveOutputFormat(this, options);
+  try {
+    await runSetup(options, runtimeFormat);
+  } catch (error) {
+    if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
+    console.error(formatOutput({ error: 'Setup cancelled.' }, runtimeFormat, 'error'));
+    process.exit(130);
+  }
+}
+
+/**
  * Builds the setup command tree with validated options and actions.
  * @returns - The configured Commander command tree.
  */
@@ -283,15 +288,11 @@ export function createSetupCommand(): Command {
   const cmd = new Command('setup');
 
   configureSetupCommandOptions(cmd.description('Interactive setup wizard for configuring the CLI'))
-    .action(async function (this: Command, options: SetupCommandOptions) {
-      await runSetup(this, options);
-    });
+    .action(setupAction);
 
   configureSetupCommandOptions(
     cmd.command('wizard').description('Run setup wizard explicitly (alias of base `setup`)'),
-  ).action(async function (this: Command, options: SetupCommandOptions) {
-    await runSetup(this, options);
-  });
+  ).action(setupAction);
 
   attachSetupEnvSubcommand(cmd);
   attachSetupStatusSubcommand(cmd);

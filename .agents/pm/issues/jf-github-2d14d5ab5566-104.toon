@@ -1,0 +1,21 @@
+id: jf-github-2d14d5ab5566-104
+title: Handle Ctrl+C and EOF in the post-command GitHub star prompt
+description: "GH issue #104: https://github.com/unbraind/jellyfin-cli/issues/104 · author @unbraind · created 2026-12-17T19:49:36Z · updated 2026-12-17T19:49:56Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#104","github_author:unbraind"
+created_at: "2026-12-17T19:49:36Z"
+updated_at: "2026-12-17T19:50:17.156Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T19:49:36Z"
+github_link_only: false
+github_number: 104
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T19:49:56Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/104"
+body: "The optional GitHub star prompt in `src/utils/github-star.ts` uses callback readline and only settles its promise when an answer arrives. Ctrl+C or Ctrl+D on an empty line closes readline, leaving the promise pending.\n\nReproduced with Node 22.23.4 in a real PTY and a synthetic `gh` executable. The stub reports available and authenticated, and returns a nonzero status for the star lookup. After either Ctrl+C or Ctrl+D, the process exits 0 without reaching a marker attached to the prompt's completion.\n\nHandle both signals as a dismissal of the optional prompt, settle the promise, restore the terminal, and avoid sending a star request. This shared post-command hook runs after command actions complete. The setup wizard's own prompts are tracked in #73."
