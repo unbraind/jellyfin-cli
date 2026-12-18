@@ -2,17 +2,19 @@ id: jf-github-2d14d5ab5566-117
 title: "Dependabot npm updates leave bun.lock stale, so frozen Bun installs fail"
 description: "GH issue #117: https://github.com/unbraind/jellyfin-cli/issues/117 · author @unbraind · created 2026-12-18T03:29:27Z · updated 2026-12-18T03:29:50Z"
 type: Issue
-status: in_progress
+status: open
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#117","github_author:unbraind"
 created_at: "2026-12-18T03:29:27Z"
-updated_at: "2026-12-18T03:36:15.930Z"
-assignee: codex-agent
-claim_principal: codex-agent
+updated_at: "2026-12-18T04:56:58.968Z"
 author: pm-github
-comments[2]{created_at,author,text}:
+comments[6]{created_at,author,text}:
   "2026-12-18T03:34:28.433Z",codex-agent,"Plan: keep npm Dependabot and package-lock.json as the single source of versions, verify the Bun install against it, and replay both bot update shapes. Preserve the Node floor and the release versioning workflow. Test all Jellyfin requests against isolated loopback stubs."
   "2026-12-18T03:36:15.929Z",codex-agent,"On the old tree the #115 manifest bump rejects the stale bun.lock with a frozen-install error. Bun 1.3.11 writes bun.lock despite no-save during npm lock migration. Bun 1.4.5 migrates in memory under no-save plus frozen mode and matches all 16 direct versions. Retaining package-lock.json preserves npm ci, npm caching and release version stamping."
+  "2026-12-18T03:42:39.594Z",codex-agent,"Revert proof: #112 on the original dual-lock tree passes frozen Bun install with Commander 15.0.0 while the npm lock selects 15.1.0. The guard rejects the competing lockfile and then rejects the stale install even after that file is removed. Removing the version comparison accepts the same stale tree. A fresh Bun install restores all 16 matches. The JSDoc ignore assertion rejects the original YAML. The TOON 4.1.1 and 4.4.0 captures match across 20 formatter fixtures (1,842 bytes) and an isolated CLI response (198 bytes)."
+  "2026-12-18T03:53:17.212Z",codex-agent,"Packed the combined runtime candidate. npm and Bun each installed the exact five-entry tarball and passed help, version, and public system-info JSON against a loopback stub. Both consumers installed the four locked runtime versions. The linked lockfile test passed via pm test. Baseline audit advisories are tracked independently in jf-7r4x."
+  "2026-12-18T04:22:05.274Z",codex-agent,The TOON replay passed all native tests but twice reproduced the previously tracked PTY hangup in the full portable suite. Node 22.13.0 and the hosted minor-selected patch 22.13.1 both raised EIO and aborted during the setup cancellation fixture. Nine focused PTY tests passed on 22.13.1. The remaining local full checks use Node 24 with the npm-locked tree installed on 22.13.1. The packed executable was exercised on 22.13.0.
+  "2026-12-18T04:56:54.724Z",codex-agent,"Both independent Dependabot replays passed the required workflow commands locally, including portable coverage, Gitleaks, and clean CodeQL scans with zero JavaScript/TypeScript and Actions results. The combined Commander 15.1.0, YAML 2.9.1, and TOON 4.4.0 candidate passed both release commands. Each counted 1181 native passes, 185 live E2E skips, 1171 portable passes, one portable skip, and 9 release tooling passes. File length covered 163 source files. The final five-entry tarball passed both consumer smokes and matched all four locked runtime versions. The existing TOON fixtures and loopback CLI comparison showed zero byte differences. All Jellyfin validation used isolated loopback fixtures."
 files[10]{path,scope}:
   .github/CODEOWNERS,project
   .github/dependabot.yml,project

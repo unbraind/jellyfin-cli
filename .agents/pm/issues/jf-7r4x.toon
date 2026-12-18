@@ -1,0 +1,11 @@
+id: jf-7r4x
+title: Triage current transitive npm audit advisories
+description: "Baseline verification for jellyfin-cli issue 117 ran npm audit --package-lock-only on the pre-change package-lock.json. The registry reported six affected transitive packages: cross-spawn (critical), brace-expansion, minimatch, nanoid and source-map-js (high), and semver (moderate). Confirm the affected versions, runtime reachability and compatible upgrades independently of the lockfile migration."
+type: Issue
+status: open
+priority: 1
+tags[2]: dependencies,security
+created_at: "2026-12-18T03:42:45.005Z"
+updated_at: "2026-12-18T03:42:45.005Z"
+author: codex-agent
+body: ""
