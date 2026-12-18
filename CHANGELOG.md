@@ -21,6 +21,7 @@
 
 ### Other
 
+- Resolve the remaining Dependabot major proposals ([jf-b0yg](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/chores/jf-b0yg.toon))
 - Consolidate the open Dependabot upgrades ([jf-y7u2](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/chores/jf-y7u2.toon))
 
 ## 2026.10.4 - 2026-10-04

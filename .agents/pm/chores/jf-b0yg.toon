@@ -2,11 +2,13 @@ id: jf-b0yg
 title: Resolve the remaining Dependabot major proposals
 description: "Evaluate JSDoc lint, Node 22 typings and TypeScript 7 from current main, and preserve the package runtime and lint contracts."
 type: Chore
-status: open
+status: closed
 priority: 2
 tags[4]: dependencies,"gh:unbraind/jellyfin-cli#27","gh:unbraind/jellyfin-cli#61","gh:unbraind/jellyfin-cli#68"
 created_at: "2026-12-18T02:22:43.146Z"
-updated_at: "2026-12-18T03:16:27.447Z"
+updated_at: "2026-12-18T03:26:48.242Z"
+closed_at: "2026-12-18T03:26:43.514Z"
+completed_at: "2026-12-18T03:25:01.000Z"
 author: codex-agent
 comments[7]{created_at,author,text}:
   "2026-12-18T02:23:06.215Z",codex-agent,Main passed CI and Secret Scan at e550167. All three older proposal heads have red Quality Gates and Secret Scanning. With an empty configuration the focused Bun E2E run skipped all 185 live tests. Trialing registry candidates and keeping both lockfiles in scope.
@@ -27,4 +29,5 @@ tests[3]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "d=$(mktemp -d) && trap 'rm -rf -- \"$d\"' EXIT && unset JELLYFIN_SERVER_URL JELLYFIN_API_KEY JELLYFIN_USER_ID JELLYFIN_USERNAME JELLYFIN_PASSWORD JF_SERVER_URL JF_API_KEY JF_USER_ID JF_USER JF_PASSWORD && HOME=\"$d\" XDG_CONFIG_HOME=\"$d\" JELLYFIN_CONFIG_DIR=\"$d\" bun test --max-concurrency=2 tests/e2e/cli.test.ts",project,codex-agent,"2026-12-18T02:27:26.120Z",local_mutation,chore/deps-majors-1218
 docs[1]{path,scope}:
   docs/release-readiness.md,project
+close_reason: "Delivered by #111 \"chore(deps): resolve stale Dependabot majors\" (merged as 16a194e), superseding Dependabot #68, #61 and #27. eslint-plugin-jsdoc 63.3.3 (64.x and 65.x fail engine-strict installation on the Node 22.13 floor); @types/node 22.20.8 with a Dependabot ignore for majors (engines >=22.13.0); TypeScript stays 5.9.3 with a Dependabot ignore for majors because typescript-eslint 8.76.0 requires TypeScript <6.1.0 (adoption tracked in jf-7di4). Packed tarball file list and CLI help, version and loopback JSON output identical to main; npm and Bun release:check passed with 185 live E2E skips; all exact-head checks passed. #68 closed with a comment; Dependabot closed #61 and #27 after the ignore rules landed."
 body: ""
