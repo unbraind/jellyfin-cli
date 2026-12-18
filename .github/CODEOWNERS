@@ -5,4 +5,4 @@
 /.github/workflows/ @unbraind
 /SECURITY.md @unbraind
 /package.json @unbraind
-/bun.lock @unbraind
+/package-lock.json @unbraind

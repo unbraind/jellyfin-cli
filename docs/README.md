@@ -25,7 +25,7 @@ table, raw, and Markdown available as distinct alternatives.
 
 ```bash
 # Install dependencies
-bun install
+bun run install:bun
 
 # Build the CLI
 bun run build
@@ -554,7 +554,7 @@ See [Agent Integration Guide](agent-integration.md) for detailed examples.
 
 ```bash
 # Install dependencies
-bun install
+bun run install:bun
 
 # Build
 bun run build

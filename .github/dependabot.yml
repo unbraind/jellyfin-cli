@@ -16,6 +16,11 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+      # eslint-plugin-jsdoc 64 and later declare engines.node ^22.22.2 || >=24.15.0,
+      # above this package's >=22.13.0 floor.
+      - dependency-name: eslint-plugin-jsdoc
+        update-types:
+          - version-update:semver-major
       # typescript-eslint 8.76.0 requires TypeScript >=4.8.4 <6.1.0.
       - dependency-name: typescript
         update-types:
