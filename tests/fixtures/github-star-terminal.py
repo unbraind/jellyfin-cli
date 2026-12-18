@@ -5,6 +5,7 @@ from pathlib import Path
 import pty
 import re
 import select
+import resource
 import signal
 import subprocess
 import sys
@@ -21,7 +22,7 @@ BANNER = ("\n⭐  If you find jellyfin-cli useful, please star it on GitHub!\n"
 
 def read_terminal(master, output):
     """Drain available output while leaving the slave open for termios checks."""
-    while select.select([master], [], [], 0.05)[0]:
+    if select.select([master], [], [], 0.05)[0]:
         output.extend(os.read(master, 65536))
 
 
@@ -45,17 +46,20 @@ def exercise(command, mode, installed):
         env.update(HOME=str(home), XDG_CONFIG_HOME=str(home), JELLYFIN_CONFIG_DIR=str(home),
                    PATH=str(bin_dir) + os.pathsep + env.get("PATH", os.defpath),
                    STAR_TERMINAL_GH_LOG=str(calls),
-                   STAR_TERMINAL_EXIT_CODE="7" if not installed and mode == "signal" else "0",
+                   STAR_TERMINAL_EXIT_CODE="7" if not installed and mode in ("signal", "sighup", "hangup", "output-hangup") else "0",
                    STAR_TERMINAL_START_RAW="1" if mode == "raw-signal" else "0")
         args = command + ["config", "list", "--format", "toon" if mode == "eof" else "json"]
         baseline = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=15)
         assert not calls.exists(), "A noninteractive command invoked gh"
         output = bytearray()
         master, slave = pty.openpty()
-        # A separate stdout PTY lets the child report completion after stdin hangs up.
-        out_master, out_slave = pty.openpty() if mode == "hangup" else (master, slave)
+        # Exercise stdin and stdout failures independently, plus a shared controlling PTY.
+        split = mode in ("hangup", "output-hangup")
+        out_master, out_slave = pty.openpty() if split else (master, slave)
         initial = termios.tcgetattr(slave)
         output_initial = termios.tcgetattr(out_slave)
+        if mode == "sighup":
+            args = [sys.executable, str(Path(__file__).with_name("controlling-terminal.py")), *args]
         try:
             with subprocess.Popen(args, stdin=slave, stdout=out_slave, stderr=subprocess.PIPE, env=env) as proc:
                 try:
@@ -64,15 +68,23 @@ def exercise(command, mode, installed):
                         read_terminal(out_master, output)
                     assert PROMPT in output, f"{mode}: prompt missing from {output!r}"
                     assert termios.tcgetattr(slave) != initial, "Prompt did not enter raw mode"
-                    if mode == "hangup":
+                    if mode in ("hangup", "sighup"):
                         os.close(master)
                         master = None
+                        if not split:
+                            out_master = None
+                    elif mode == "output-hangup":
+                        os.close(out_master)
+                        out_master = None
+                        # Readline redraws this input to the now-disconnected stdout.
+                        os.write(master, b"x")
                     elif mode in ("signal", "raw-signal"):
                         proc.send_signal(signal.SIGINT)
                     else:
                         os.write(master, {"interrupt": b"\x03", "eof": b"\x04", "no": b"n\r", "yes": b"\r"}[mode])
                     _, diagnostic = proc.communicate(timeout=5)
-                    read_terminal(out_master, output)
+                    if out_master is not None:
+                        read_terminal(out_master, output)
                 finally:
                     if proc.poll() is None:
                         proc.kill()
@@ -82,7 +94,8 @@ def exercise(command, mode, installed):
             assert text.partition(PROMPT)[0] == baseline.stdout + BANNER, (mode, text, baseline.stdout)
             if master is not None:
                 assert termios.tcgetattr(slave) == initial, f"{mode}: stdin modes were not restored"
-            assert termios.tcgetattr(out_slave) == output_initial, f"{mode}: stdout modes changed"
+            if out_master is not None:
+                assert termios.tcgetattr(out_slave) == output_initial, f"{mode}: stdout modes changed"
             expected_calls = ["--version", "auth status", LOOKUP]
             if mode == "yes":
                 expected_calls.append(STAR)
@@ -97,15 +110,16 @@ def exercise(command, mode, installed):
                 suffix = text.partition(PROMPT)[2]
                 # Bun can terminate the prompt line while dismissing it.
                 assert not suffix.strip(), (mode, suffix)
-            state = {"raw-signal": b"raw", "hangup": b"detached"}.get(mode, b"cooked")
+            state = {"raw-signal": b"raw", "hangup": b"detached", "sighup": b"detached"}.get(mode, b"cooked")
             complete = b"star hook completed: " + state + b"\n"
             expected_diagnostic = baseline.stderr if installed else complete
             assert diagnostic == expected_diagnostic, (
                 f"{mode}: star hook did not complete with restored terminal mode", diagnostic
             )
         finally:
-            if mode == "hangup":
-                os.close(out_master)
+            if split:
+                if out_master is not None:
+                    os.close(out_master)
                 os.close(out_slave)
             if master is not None:
                 os.close(master)
@@ -113,5 +127,6 @@ def exercise(command, mode, installed):
 
 
 if __name__ == "__main__":
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     case, kind, *runtime = sys.argv[1:]
     exercise(runtime, case, installed=kind == "installed")

@@ -1,9 +1,6 @@
 import { Command } from 'commander';
-import { closeSync } from 'node:fs';
-import * as readline from 'node:readline/promises';
-import { stdin as input, stdout as output } from 'node:process';
-import { Writable } from 'node:stream';
 import { isatty } from 'node:tty';
+import { readTerminalAnswer } from '../utils/terminal-prompt.js';
 import { JellyfinApiClient, JellyfinApiError } from '../api/client.js';
 import { saveConfig, getConfig, getSettingsPath, listServers } from '../utils/config.js';
 import { formatOutput } from '../formatters/index.js';
@@ -40,49 +37,9 @@ type SetupCommandOptions = FormatOptions & {
  * @returns The answer as entered.
  */
 async function prompt(question: string, hidden = false): Promise<string> {
-  const promptOutput = hidden ? new Writable({ write(_chunk, _encoding, done) { done(); } }) : output;
-  const wasRaw = input.isRaw;
-  // stdin owns terminal mode even when stdout is redirected or muted.
-  const rl = readline.createInterface({ input, output: promptOutput, terminal: input.isTTY });
-  const controller = new AbortController();
-  const cancel = (): void => controller.abort();
-  let inputEnded = input.readableEnded;
-  const markInputEnded = (): void => {
-    inputEnded = true;
-  };
-  let inputError: Error | undefined;
-  const onError = (error: Error): void => {
-    // Closing a hung-up PTY can emit a setRawMode error after stdin reaches EOF.
-    if (inputEnded) return;
-    inputError = error;
-    cancel();
-  };
-  // Observe EOF before readline's close handler, including when readableEnded lags the event.
-  input.prependOnceListener('end', markInputEnded);
-  process.once('SIGINT', cancel);
-  rl.once('SIGINT', cancel);
-  rl.once('close', cancel);
-  rl.on('error', onError);
-  try {
-    if (hidden) output.write(question);
-    return await rl.question(hidden ? '' : question, { signal: controller.signal });
-  } catch (error) {
-    throw inputError ?? error;
-  } finally {
-    input.removeListener('end', markInputEnded);
-    process.removeListener('SIGINT', cancel);
-    rl.removeListener('SIGINT', cancel);
-    rl.removeListener('close', cancel);
-    rl.close();
-    rl.removeListener('error', onError);
-    if (input.isTTY && inputEnded && !isatty(input.fd)) {
-      // Older Node versions try to restore tty attributes at shutdown even after hangup.
-      closeSync(input.fd);
-    } else if (input.isTTY && !inputEnded && input.isRaw !== wasRaw) {
-      input.setRawMode(wasRaw ?? false);
-    }
-    if (hidden) output.write('\n');
-  }
+  const answer = await readTerminalAnswer(question, hidden);
+  if (answer === undefined) throw new DOMException('Setup cancelled.', 'AbortError');
+  return answer;
 }
 
 function configureSetupCommandOptions(cmd: Command): Command {
@@ -290,9 +247,11 @@ async function setupAction(this: Command, options: SetupCommandOptions): Promise
   } catch (error) {
     if (!(error instanceof Error) || error.name !== 'AbortError') throw error;
     const diagnostic = formatOutput({ error: 'Setup cancelled.' }, runtimeFormat, 'error');
-    await new Promise<void>((resolve) => {
-      process.stderr.write(`${diagnostic}\n`, () => resolve());
-    });
+    if (!process.stderr.isTTY || isatty(process.stderr.fd)) {
+      await new Promise<void>((resolve) => {
+        process.stderr.write(`${diagnostic}\n`, () => resolve());
+      });
+    }
     process.exit(130);
   }
 }

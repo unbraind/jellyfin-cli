@@ -4,6 +4,7 @@ import json
 import os
 import pty
 import select
+import resource
 import signal
 import subprocess
 import sys
@@ -14,6 +15,16 @@ import time
 
 SECRET = "synthetic-terminal-credential"
 PASSWORD = " synthetic pässword 🔑 "
+STREAM_ERRORS = ("input-error", "output-error", "input-epipe", "output-reset")
+PROMPTS = (
+    (b"Enter Jellyfin server URL", b"): "),
+    (b"Default output format", b"): "),
+    (b"Request timeout", b"): "),
+    (b"Authentication method", b"(1/2): "),
+    (b"Enter Username:", b" "),
+    (b"Enter API Key:", b" "),
+    (b"Enter Password:", b" "),
+)
 
 
 class MockServer(http.server.BaseHTTPRequestHandler):
@@ -74,6 +85,8 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
         env["SETUP_TERMINAL_ISOLATED_GH_LOG"] = gh_calls_path
         env["PATH"] = bin_dir + os.pathsep + env.get("PATH", os.defpath)
         env.update(HOME=home, XDG_CONFIG_HOME=home, JELLYFIN_CONFIG_DIR=home, NO_PROXY="127.0.0.1,localhost")
+        if mode in STREAM_ERRORS:
+            env["SETUP_TERMINAL_ERROR"] = mode
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
             url = f"http://127.0.0.1:{server.server_port}"
             format_name = "toon" if alias and cancel_at else "json"
@@ -82,6 +95,8 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
                 args += ["--server", url]
             if not alias and not cancel_at:
                 args += ["--output-format", "json", "--timeout", "1000"]
+            if mode == "sighup":
+                args = [sys.executable, os.path.join(os.path.dirname(__file__), "controlling-terminal.py"), *args]
             server.requests.clear()
             proc = subprocess.Popen(args, stdin=slave, stdout=stdout if redirected else slave,
                                     stderr=stderr, env=env)
@@ -95,9 +110,11 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
 
             def wait_for(marker):
                 """Fail quickly if the CLI never reaches the expected prompt."""
+                suffix = dict(PROMPTS)[marker]
                 deadline = time.monotonic() + 15
                 while time.monotonic() < deadline:
-                    if marker in capture():
+                    _, found, tail = capture().partition(marker)
+                    if found and suffix in tail and termios.tcgetattr(slave)[3] & termios.ICANON == 0:
                         return
                     if proc.poll() is not None:
                         break
@@ -120,19 +137,20 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
                         if marker == cancel_at:
                             break
                         os.write(master, answer + b"\n")
-                    if mode == "hangup":
+                    if mode in ("hangup", "sighup"):
                         os.close(master)
                         master = None
                     elif mode == "signal":
                         proc.send_signal(signal.SIGINT)
                     else:
-                        os.write(master, {"interrupt": b"\x03", "eof": b"\x04", "error": b"!"}[mode])
+                        os.write(master, b"!" if mode in STREAM_ERRORS else {"interrupt": b"\x03", "eof": b"\x04"}[mode])
                     code = proc.wait(timeout=5)
                     diagnostic = os.pread(stderr.fileno(), 1000000, 0).decode()
-                    expected_code = 1 if mode == "error" else 130
+                    unexpected_error = mode in ("input-error", "output-error")
+                    expected_code = 1 if unexpected_error else 130
                     assert code == expected_code, f"{cancel_at!r} {mode} exited {code}: {diagnostic!r}"
-                    if mode == "error":
-                        assert "Synthetic setup input failure." in diagnostic, diagnostic
+                    if unexpected_error:
+                        assert "Synthetic setup stream failure." in diagnostic, diagnostic
                         assert "Setup cancelled." not in diagnostic, diagnostic
                     elif format_name == "json":
                         assert diagnostic == '{\n  "error": "Setup cancelled."\n}\n', (cancel_at, mode, diagnostic)
@@ -208,24 +226,44 @@ def run_case(runtime, mode, redirected=False, alias=False, cancel_at=None):
                 os.close(slave)
 
 
+# A runtime abort is asserted by status and diagnostic. It needs no core dump.
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
 server = http.server.HTTPServer(("127.0.0.1", 0), MockServer)
 server.requests = []
 threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
-    if sys.argv[1] == "--cancel":
-        runtime = sys.argv[2:]
+    if sys.argv[1] in ("--hangup", "--sighup"):
+        mode = sys.argv[1][2:]
+        alias = sys.argv[2] == "wizard"
+        failures = []
+        for prompt, _ in PROMPTS:
+            try:
+                run_case(sys.argv[3:], mode, alias=alias, cancel_at=prompt)
+            except AssertionError as error:
+                failures.append(str(error))
+        assert not failures, "\n".join(failures)
+        print(f"7 setup {mode} cases passed")
+    elif sys.argv[1] == "--cancel":
+        entry = sys.argv[2]
+        selected_entry = entry in ("setup", "wizard")
+        aliases = (entry == "wizard",) if selected_entry else (False, True)
+        runtime = sys.argv[3:] if selected_entry else sys.argv[2:]
         preload = "--preload" if os.path.basename(runtime[0]) == "bun" else "--import"
-        fixture = os.path.join(os.path.dirname(__file__), "setup-terminal-input.ts")
+        fixture = os.environ.get(
+            "SETUP_TERMINAL_PRELOAD",
+            os.path.join(os.path.dirname(__file__), "setup-terminal-input.ts"),
+        )
         runtime = runtime[:-1] + [preload, os.path.abspath(fixture), runtime[-1]]
-        for alias in (False, True):
-            for prompt in (b"Enter Jellyfin server URL", b"Default output format", b"Request timeout",
-                           b"Authentication method", b"Enter Username:", b"Enter API Key:", b"Enter Password:"):
+        for alias in aliases:
+            for prompt, _ in PROMPTS:
                 for case in ("interrupt", "eof"):
                     run_case(runtime, case, alias=alias, cancel_at=prompt)
             for case in ("signal", "hangup"):
-                run_case(runtime, case, redirected=True, alias=alias, cancel_at=b"Enter Jellyfin server URL")
-            run_case(runtime, "error", alias=alias, cancel_at=b"Enter Jellyfin server URL")
-        print("32 setup cancellation cases passed, plus 2 unexpected input error cases")
+                run_case(runtime, case, redirected=True, alias=alias, cancel_at=PROMPTS[0][0])
+            for case in STREAM_ERRORS:
+                run_case(runtime, case, alias=alias, cancel_at=PROMPTS[0][0])
+            print("18 setup cancellation cases passed, plus 2 unexpected stream error cases")
     else:
         for case in ("key", "password", "interrupt", "eof", "empty"):
             run_case(sys.argv[1:], case, alias=case == "password")
