@@ -20,6 +20,10 @@
 - fix: align remaining command help and required request bodies ([jf-github-2d14d5ab5566-80](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-80.toon))
 - bug: items apply-match sends no request body ([jf-github-2d14d5ab5566-79](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-79.toon))
 
+### Security
+
+- Raise six transitive dependencies to their patched versions ([jf-7r4x](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-7r4x.toon))
+
 ### Other
 
 - Resolve the remaining Dependabot major proposals ([jf-b0yg](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/chores/jf-b0yg.toon))
