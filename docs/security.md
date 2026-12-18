@@ -43,9 +43,10 @@ jf config get
 
 Interactive API-key and password prompts suppress terminal echo, including when
 standard output is redirected. At any prompt in `jf setup` or `jf setup wizard`,
-Ctrl+C or end-of-file on stdin (Ctrl+D on an empty input line) cancels setup.
-The wizard restores terminal input, prints `Setup cancelled.` to stderr in the
-selected format, and exits with status 130. It sends no Jellyfin requests and
+Ctrl+C, stdin EOF (Ctrl+D on an empty line), or terminal hangup cancels setup.
+The wizard restores terminal input when the terminal is still attached, prints
+`Setup cancelled.` in the selected format if stderr is available, and exits with
+status 130. It sends no Jellyfin requests and
 saves no configuration. Avoid putting credentials in command-line arguments,
 where shell history and process listings may expose them. Non-interactive
 automation can use the environment configuration

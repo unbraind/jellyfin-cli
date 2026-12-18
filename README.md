@@ -64,6 +64,7 @@ jf sessions play SESSION_ID ITEM_ID
 
 After an interactive command, the optional GitHub star prompt accepts Ctrl+C
 or Ctrl+D on an empty line to dismiss it without changing the command's result.
+Closing the terminal while the prompt is waiting also dismisses it.
 A dismissal leaves the prompt available on a later run. An explicit answer is
 remembered, and pressing Enter accepts the default `Y`.
 

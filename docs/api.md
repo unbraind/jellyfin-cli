@@ -52,10 +52,10 @@ Common output types:
 
 Interactive setup wizard for configuring the CLI.
 
-Interrupting any setup prompt with Ctrl+C or closing stdin (Ctrl+D on an empty
-input line) reports `Setup cancelled.` to stderr in the selected output format
-and exits with status 130. Setup sends requests and saves settings only after
-the prompts complete.
+Ctrl+C, stdin EOF (Ctrl+D on an empty line), or a terminal hangup at any setup
+prompt exits with status 130. Setup reports `Setup cancelled.` in the selected
+output format if stderr is still available. Setup sends requests and saves settings
+after all prompts complete.
 
 ### setup
 

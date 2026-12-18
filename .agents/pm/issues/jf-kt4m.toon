@@ -1,18 +1,39 @@
 id: jf-kt4m
-title: Investigate intermittent portable PTY hangup errors
+title: Exit cleanly when the terminal hangs up during a prompt
 description: "Two isolated portable invocations showed different intermittent hangup failures with unchanged runtime source. The setup fixture on Node 22.13.0 logged read EIO and aborted in ResetStdio. The GitHub star fixture on Node 24.19.0 logged an unhandled read EIO and exited 1 when the PTY master closed. The standalone Node 22.13.0 portable suite passed, the Bun release gate passed on Node 24.19.0, and a one-worker Node 22.23.4 retry passed all seven GitHub star fixture cases. Prior cancellation work lives in jf-github-2d14d5ab5566-73 and jf-github-2d14d5ab5566-104. Reproduce in a fresh home with loopback fixtures, then check whether an input error can arrive after readline cleanup."
 type: Issue
 status: open
 priority: 2
 tags[2]: terminal,testing
 created_at: "2026-12-18T03:06:15.133Z"
-updated_at: "2026-12-18T03:08:48.820Z"
+updated_at: "2026-12-18T09:45:26.120Z"
 author: codex-agent
-comments[1]{created_at,author,text}:
+comments[10]{created_at,author,text}:
   "2026-12-18T03:08:48.819Z",codex-agent,A later native Bun 1.4.5 suite caught the setup fixture closing the PTY master just before raw-mode restoration. The child exited 1 with setRawMode errno 5 at src/commands/setup.ts and the fixture reported raw mode still active. Prior full runs passed the same test. These are intermittent observations on unchanged runtime code.
-files[4]{path,scope}:
+  "2026-12-18T08:00:39.378Z",codex-agent,"Started from main 795b40c and read the earlier setup and star cancellation work. Measuring the unchanged PTY suites before changing source. The regression matrix will distinguish detached descriptors from process SIGHUP, with loopback-only setup and an argument-logging gh stub."
+  "2026-12-18T08:01:33.476Z",codex-agent,"Deterministic main reproduction on Node 22.13.0: after the complete prompt renders in raw mode, closing the shared stdin/stdout PTY master failed at all seven setup prompts with unhandled write EIO and a Node ResetStdio abort. Plain readline cancels by writing to stdout, and hidden prompts write a final newline during cleanup. Closing a controlling PTY also terminated all seven prompts with SIGHUP and no cancellation diagnostic. Upstream candidate for the native abort: https://github.com/nodejs/node/blob/v22.13.0/src/node.cc#L743-L761."
+  "2026-12-18T08:07:07.284Z",codex-agent,"The prior fixture could close after a prompt prefix, while readline was still rendering and while it could tear down its only input error listener. Main also exits by SIGHUP in the star fixture. The fix shares one prompt lifecycle, retains I/O error handling through teardown, restores live TTY modes, and closes revoked descriptors before the native exit hook. The fixture now gates actions on the full prompt and raw mode, separates the two setup entry points for their timeout budgets, and exercises shared, split, and controlling PTYs."
+  "2026-12-18T08:18:23.645Z",codex-agent,Behavioral reverts on Node 22.13.0 used disposable copies and the final PTY fixtures. Restoring only the old setup prompt failed all seven wizard hangups with unhandled write EIO and ResetStdio aborts. Restoring only the old star prompt restored SIGHUP termination and made stdout-only loss abort with write EIO. Removing just the detached descriptor cleanup restored ResetStdio aborts at all seven setup prompts after the correct cancellation message. Restoring the fix passed all seven shared-PTY setup cases and the stdout-only star case. A separate probe with all three streams on the controlling PTY exited 130.
+  "2026-12-18T08:44:01.879Z",codex-agent,"Unchanged setup portable suite on Node 22.23.4: 27/30 file runs passed. Iterations 2, 5 and 8 failed the redirected URL hangup with read EIO. The separate Node 22.13.0 shared-PTY reproduction also captures the write EIO/native abort path."
+  "2026-12-18T08:49:08.240Z",codex-agent,"The expanded setup matrix also exposed startup contention: one source-mode Node run took 212 seconds. When Bun is available, the portable setup fixture now builds the Node CLI and error preload once into a unique temporary directory, then launches real Node children against those files. That run took 30 seconds with all seven fixture groups passing. Node-only installations retain the direct tsx path, and the native Bun run still uses source. This avoids repeated compiler startup without increasing the case timeouts."
+  "2026-12-18T09:12:54.862Z",codex-agent,"The unchanged Node 26.13.0 setup file passed 28/30 and reproduced read EIO on iterations 21 and 22. The unchanged Node 22.23.4 star file passed 30/30. Standalone validation passed with 1,180 portable tests and one pre-existing skip, plus 1,190 Bun tests with all 185 live E2E cases skipped. The npm-installed and Bun-installed tarball each passed help, version, and loopback JSON."
+  "2026-12-18T09:45:15.097Z",codex-agent,Final 30-run comparison per PTY file. Node 22.23.4 setup passed 27/30 on main and 30/30 fixed. Node 22.23.4 star passed 30/30 in both. Node 26.13.0 setup passed 28/30 on main and 30/30 fixed. Node 26.13.0 star passed 29/30 on main and 30/30 fixed. All six main failures reported read EIO during hangup. The fixed counts use the final source and expanded fixtures.
+  "2026-12-18T09:45:18.322Z",codex-agent,"Both linked tests passed. Typecheck, lint, npm release check on Node 22.13.0, Bun release check on Bun 1.4.5, version policy, file-length, and tracked-file and history privacy checks passed. The full portable suite passed 1,180 with one existing skip. The full Bun suite passed 1,190 and skipped all 185 live E2E cases. Both fresh tarball installs passed help, version, and one loopback JSON request."
+files[9]{path,scope}:
   src/commands/setup.ts,project
   src/utils/github-star.ts,project
+  src/utils/terminal-prompt.ts,project
   tests/commands/github-star-terminal.test.ts,project
   tests/commands/setup-terminal.test.ts,project
+  tests/fixtures/controlling-terminal.py,project
+  tests/fixtures/github-star-terminal.py,project
+  tests/fixtures/setup-terminal-input.ts,project
+  tests/fixtures/setup-terminal.py,project
+tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  "npm run test:portable -- --maxWorkers=2 tests/commands/setup-terminal.test.ts tests/commands/github-star-terminal.test.ts",project,300,codex-agent,"2026-12-18T08:12:57.209Z",local_mutation,fix/prompt-hangup-1218
+  bun test --max-concurrency=2 tests/commands/setup-terminal.test.ts tests/commands/github-star-terminal.test.ts,project,300,codex-agent,"2026-12-18T08:13:11.554Z",local_mutation,fix/prompt-hangup-1218
+docs[3]{path,scope}:
+  docs/api.md,project
+  docs/security.md,project
+  README.md,project
 body: ""

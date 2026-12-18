@@ -4,6 +4,8 @@ it.skipIf(process.platform === 'win32').each([
   'interrupt',
   'eof',
   'hangup',
+  'sighup',
+  'output-hangup',
   'signal',
   'raw-signal',
   'no',
