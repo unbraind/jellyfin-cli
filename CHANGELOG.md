@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- Dependabot npm updates leave bun.lock stale, so frozen Bun installs fail ([jf-github-2d14d5ab5566-117](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-117.toon))
 - Handle Ctrl+C and EOF in the post-command GitHub star prompt ([jf-github-2d14d5ab5566-104](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-104.toon))
 - Reuse password sessions across OpenAPI discovery and command execution ([jf-github-2d14d5ab5566-101](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-101.toon))
 - Handle cancellation consistently in non-secret setup prompts ([jf-github-2d14d5ab5566-73](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-github-2d14d5ab5566-73.toon))

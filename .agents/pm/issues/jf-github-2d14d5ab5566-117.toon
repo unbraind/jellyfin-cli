@@ -2,11 +2,13 @@ id: jf-github-2d14d5ab5566-117
 title: "Dependabot npm updates leave bun.lock stale, so frozen Bun installs fail"
 description: "GH issue #117: https://github.com/unbraind/jellyfin-cli/issues/117 · author @unbraind · created 2026-12-18T03:29:27Z · updated 2026-12-18T03:29:50Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[3]: enhancement,"gh:unbraind/jellyfin-cli#117","github_author:unbraind"
 created_at: "2026-12-18T03:29:27Z"
-updated_at: "2026-12-18T04:56:58.968Z"
+updated_at: "2026-12-18T05:03:22.164Z"
+closed_at: "2026-12-18T05:03:19.307Z"
+completed_at: "2026-12-18T05:02:28.000Z"
 author: pm-github
 comments[6]{created_at,author,text}:
   "2026-12-18T03:34:28.433Z",codex-agent,"Plan: keep npm Dependabot and package-lock.json as the single source of versions, verify the Bun install against it, and replay both bot update shapes. Preserve the Node floor and the release versioning workflow. Test all Jellyfin requests against isolated loopback stubs."
@@ -34,6 +36,7 @@ docs[5]{path,scope}:
   docs/release-process.md,project
   docs/RELEASING.md,project
   README.md,project
+close_reason: "Delivered by #118 \"fix(deps): use one lockfile for npm and Bun\" (merged as 26c172e). package-lock.json is now the single lockfile: bun.lock was removed, and every workflow installs with bun run install:bun (bun install --no-save --frozen-lockfile from the npm lockfile, then scripts/check-lockfile.ts, which fails on a stray alternate lockfile or any direct-dependency version mismatch). Bun is pinned to 1.4.5 in all workflows. Dependabot stays on the npm ecosystem and gained an eslint-plugin-jsdoc major ignore (64+ declare engines ^22.22.2, above the 22.13 floor). #118 supersedes Dependabot #112-#115 with commander 15.1.0, yaml 2.9.1 and @toon-format/toon 4.4.0 (20 TOON formatter fixtures byte-identical). Replays of #112 and #115 passed every required check command; npm and Bun release:check passed with 185 live E2E skips; all exact-head checks passed. #113 was closed by Dependabot and #112, #114 and #115 by the orchestrator. Transitive npm audit advisories are tracked in jf-7r4x."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-18T03:29:27Z"
