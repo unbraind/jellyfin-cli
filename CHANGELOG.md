@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Exit cleanly when the terminal hangs up during a prompt ([jf-kt4m](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-kt4m.toon))
+
 ## 2026.12.18 - 2026-12-18
 
 ### Added
