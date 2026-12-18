@@ -11,6 +11,15 @@ updates:
     labels:
       - dependencies
       - automated
+    ignore:
+      # engines.node starts at 22.13.0. Keep typings on the Node 22 line.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+      # typescript-eslint 8.76.0 requires TypeScript >=4.8.4 <6.1.0.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
