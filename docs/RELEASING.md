@@ -74,7 +74,7 @@ If classification is wrong, fix it in the separately maintained `pm-changelog` p
 
 ```bash
 git fetch --tags --force
-bun install --frozen-lockfile
+bun run install:bun
 bun run test:release
 bun run changelog:pm:check
 bun run validate:release

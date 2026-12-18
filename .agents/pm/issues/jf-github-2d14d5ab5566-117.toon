@@ -1,0 +1,47 @@
+id: jf-github-2d14d5ab5566-117
+title: "Dependabot npm updates leave bun.lock stale, so frozen Bun installs fail"
+description: "GH issue #117: https://github.com/unbraind/jellyfin-cli/issues/117 · author @unbraind · created 2026-12-18T03:29:27Z · updated 2026-12-18T03:29:50Z"
+type: Issue
+status: open
+priority: 2
+tags[3]: enhancement,"gh:unbraind/jellyfin-cli#117","github_author:unbraind"
+created_at: "2026-12-18T03:29:27Z"
+updated_at: "2026-12-18T04:56:58.968Z"
+author: pm-github
+comments[6]{created_at,author,text}:
+  "2026-12-18T03:34:28.433Z",codex-agent,"Plan: keep npm Dependabot and package-lock.json as the single source of versions, verify the Bun install against it, and replay both bot update shapes. Preserve the Node floor and the release versioning workflow. Test all Jellyfin requests against isolated loopback stubs."
+  "2026-12-18T03:36:15.929Z",codex-agent,"On the old tree the #115 manifest bump rejects the stale bun.lock with a frozen-install error. Bun 1.3.11 writes bun.lock despite no-save during npm lock migration. Bun 1.4.5 migrates in memory under no-save plus frozen mode and matches all 16 direct versions. Retaining package-lock.json preserves npm ci, npm caching and release version stamping."
+  "2026-12-18T03:42:39.594Z",codex-agent,"Revert proof: #112 on the original dual-lock tree passes frozen Bun install with Commander 15.0.0 while the npm lock selects 15.1.0. The guard rejects the competing lockfile and then rejects the stale install even after that file is removed. Removing the version comparison accepts the same stale tree. A fresh Bun install restores all 16 matches. The JSDoc ignore assertion rejects the original YAML. The TOON 4.1.1 and 4.4.0 captures match across 20 formatter fixtures (1,842 bytes) and an isolated CLI response (198 bytes)."
+  "2026-12-18T03:53:17.212Z",codex-agent,"Packed the combined runtime candidate. npm and Bun each installed the exact five-entry tarball and passed help, version, and public system-info JSON against a loopback stub. Both consumers installed the four locked runtime versions. The linked lockfile test passed via pm test. Baseline audit advisories are tracked independently in jf-7r4x."
+  "2026-12-18T04:22:05.274Z",codex-agent,The TOON replay passed all native tests but twice reproduced the previously tracked PTY hangup in the full portable suite. Node 22.13.0 and the hosted minor-selected patch 22.13.1 both raised EIO and aborted during the setup cancellation fixture. Nine focused PTY tests passed on 22.13.1. The remaining local full checks use Node 24 with the npm-locked tree installed on 22.13.1. The packed executable was exercised on 22.13.0.
+  "2026-12-18T04:56:54.724Z",codex-agent,"Both independent Dependabot replays passed the required workflow commands locally, including portable coverage, Gitleaks, and clean CodeQL scans with zero JavaScript/TypeScript and Actions results. The combined Commander 15.1.0, YAML 2.9.1, and TOON 4.4.0 candidate passed both release commands. Each counted 1181 native passes, 185 live E2E skips, 1171 portable passes, one portable skip, and 9 release tooling passes. File length covered 163 source files. The final five-entry tarball passed both consumer smokes and matched all four locked runtime versions. The existing TOON fixtures and loopback CLI comparison showed zero byte differences. All Jellyfin validation used isolated loopback fixtures."
+files[10]{path,scope}:
+  .github/CODEOWNERS,project
+  .github/dependabot.yml,project
+  .github/workflows/auto-release.yml,project
+  .github/workflows/ci.yml,project
+  .github/workflows/codeql.yml,project
+  .github/workflows/release.yml,project
+  .github/workflows/secret-scan.yml,project
+  package-lock.json,project
+  package.json,project
+  scripts/check-lockfile.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  "bun run check:lockfile",project,codex-agent,"2026-12-18T03:36:12.434Z",local_mutation,fix/lockfile-consistency-1218
+docs[5]{path,scope}:
+  CONTRIBUTING.md,project
+  docs/README.md,project
+  docs/release-process.md,project
+  docs/RELEASING.md,project
+  README.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-18T03:29:27Z"
+github_link_only: false
+github_number: 117
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-18T03:29:50Z"
+github_url: "https://github.com/unbraind/jellyfin-cli/issues/117"
+body: "## What happens\n\nThe repository keeps two lockfiles, `bun.lock` and `package-lock.json`. Every workflow installs with `bun install --frozen-lockfile` (CI, CodeQL, Secret Scan, Release and Auto Release), so `bun.lock` is authoritative. Dependabot's `npm` ecosystem updates only `package-lock.json`.\n\nWhenever a Dependabot update changes `package.json`, `bun install --frozen-lockfile` fails with `lockfile had changes, but lockfile is frozen`. This breaks Version Policy, Quality Gates and Secret Scanning on every such PR. #113 (eslint-plugin-jsdoc 65.8.3) and #115 (@toon-format/toon 4.4.0) fail this way.\n\nWhen only `package-lock.json` changes (#112 commander, #114 yaml, both still inside their `^` ranges), the frozen install passes. Merging them would still leave the two lockfiles resolving different versions: npm users would get the new release, while Bun CI keeps testing the old one.\n\n## Context\n\n- homeassistant-cli has only `bun.lock` and switched Dependabot to the `bun` ecosystem (homeassistant-cli#115). That alone does not fit here: `package-lock.json` would go stale instead, and any `npm ci` step would fail.\n- The pm package repos that keep both lockfiles (pm-rl, pm-slack, pm-starter) treat `package-lock.json` as authoritative. Their Bun smoke step uses `bun install --no-save`.\n\n## Expected\n\nDependency updates arrive as PRs whose required checks can pass without a hand edit, and both install paths resolve the same versions. One authoritative lockfile gets a check that fails when the other disagrees, or the redundant lockfile is dropped, with npm compatibility still proven from the packed tarball. Choose one approach and record the reason.\n\neslint-plugin-jsdoc 64 and later declare `engines.node: ^22.22.2 || >=24.15.0`, above this package's `>=22.13.0` floor (see #111). Add a Dependabot ignore for its semver-major updates, so #113 does not return each week.\n\n## Acceptance\n\n- The chosen design is documented in the PR, together with which workflow steps change.\n- A Dependabot-shaped change, both a `package.json` range bump and a lockfile-only bump, passes every required check after the fix. Prove this by replaying #112 and #115 on a branch.\n- Both lockfiles, or the single remaining one, resolve the same versions for every direct dependency; add a check that enforces this.\n- An eslint-plugin-jsdoc major ignore, with a comment naming the engines floor.\n- Open Dependabot PRs #112, #113, #114 and #115 are superseded or rebased, so that each lands with consistent lockfiles."

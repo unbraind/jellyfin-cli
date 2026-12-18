@@ -4,18 +4,22 @@ Thanks for contributing.
 
 ## Development setup
 
-Use Node.js 22.13 or newer and Bun 1.3.11 or newer.
+Use Node.js 22.13 or newer and Bun 1.4.5 or newer.
 
 On Linux and macOS, tests also require Python 3 available as `python3` for the
 real-terminal credential-entry regression fixture (standard library only).
 Windows skips this Unix PTY fixture; the other setup tests still run.
 
 ```bash
-bun install
+bun run install:bun
 bun run dev --help
 ```
 
-npm users can run the same checks after `npm ci` (Bun is still required for runtime/build scripts).
+`package-lock.json` is the dependency lockfile for both install paths. `bun run install:bun`
+uses Bun's npm lockfile migration in memory and checks the installed direct dependency
+versions. `npm ci` is also supported. Both paths use Bun for runtime and build scripts.
+
+Use npm to update dependencies and commit the resulting manifest and lockfile changes.
 
 ## Project principles
 

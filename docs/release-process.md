@@ -11,7 +11,7 @@ Normal releases are automatic. The complete maintained procedure is in [Automate
 ## 2) Validate locally
 
 ```bash
-bun install
+bun run install:bun
 bun run changelog:pm:check
 bun run validate:release
 ```

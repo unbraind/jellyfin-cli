@@ -7,7 +7,7 @@ An agent-optimized CLI tool for interacting with the Jellyfin API.
 ## Requirements
 
 - Node.js 22.13 or newer for installed/npm execution
-- Bun 1.3.11 or newer for source builds and contributor workflows
+- Bun 1.4.5 or newer for source builds and contributor workflows
 
 ## Installation
 
@@ -27,7 +27,7 @@ npx jellyfin-cli --help
 # Or clone and build from source
 git clone https://github.com/unbraind/jellyfin-cli.git
 cd jellyfin-cli
-bun install
+bun run install:bun
 bun run build
 ```
 
@@ -716,11 +716,12 @@ def get_items(search_term):
 
 ## Development
 
-This project uses [Bun](https://bun.sh) for package management, testing, and building.
+Use [Bun](https://bun.sh) for testing and building. Both Bun and npm install
+project dependencies from `package-lock.json`.
 
 ```bash
 # Install dependencies
-bun install
+bun run install:bun
 
 # Build
 bun run build
