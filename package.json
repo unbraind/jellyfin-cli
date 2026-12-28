@@ -94,7 +94,7 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "^5.1.2"
   },
   "overrides": {
@@ -103,7 +103,7 @@
     "flatted": "3.4.2",
     "picomatch": "4.0.5",
     "postcss": "8.5.25",
-    "vite": "8.4.4"
+    "vite": "8.4.6"
   },
   "files": [
     "dist",
