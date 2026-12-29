@@ -1,0 +1,5 @@
+# Placeholders in documentation and tests, checked on 2026-12-29. Each line names one commit, file, rule and line,
+# so a new finding in the same files still fails the weekly scan.
+15f0fd6e9ed442e3e9f008ce5e89bb02f2daa7d4:docs/troubleshooting.md:curl-auth-header:450
+7a75a89dd69fd8a3759ed32e7549b9ade77f9475:tests/formatters/toon.test.ts:generic-api-key:241
+ddded42762a400fcb0cc67817a491372dc3affb3:tests/utils/release-checks.test.ts:generic-api-key:42
