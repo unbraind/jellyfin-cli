@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Let the tracker work in a fresh clone ([jf-tracker-settings](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/issues/jf-tracker-settings.toon))
+
+### Security
+
+- Use a patched minimatch in the linter ([jf-minimatch-11-0-25](https://github.com/unbraind/jellyfin-cli/blob/main/.agents/pm/chores/jf-minimatch-11-0-25.toon))
+
 ## 2026.12.19 - 2026-12-19
 
 ### Fixed
