@@ -1,6 +1,6 @@
 {
   "name": "jellyfin-cli",
-  "version": "2026.12.19",
+  "version": "2027.1.2",
   "description": "Agent-optimized CLI tool for interacting with the Jellyfin API",
   "homepage": "https://unbrained.dev/projects/jellyfin-cli",
   "repository": {
