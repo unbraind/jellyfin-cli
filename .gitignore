@@ -21,6 +21,8 @@ settings.json
 
 !.env.example
 !settings.example.json
+# The tracker needs its settings in every clone; they hold no credentials.
+!.agents/pm/settings.json
 
 .idea/
 .vscode/
@@ -43,6 +45,9 @@ test-results/
 
 # pm-cli:runtime-cache:start
 .agents/pm/runtime/
-.agents/pm/search/
+.agents/pm/search/*
 .agents/pm/locks/
+.agents/pm/transactions/
+.agents/pm/checkpoints/
+!.agents/pm/search/eval-queries.json
 # pm-cli:runtime-cache:end

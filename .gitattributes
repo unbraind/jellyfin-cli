@@ -1,4 +1,4 @@
-# pm-cli:merge-drivers:start
+# pm-cli:merge-drivers:v2:start
 ".agents/pm/**/*.toon" merge=pm-item-toon
 ".agents/pm/**/*.md" merge=pm-item-markdown
 ".agents/pm/chores/*.toon" merge=pm-item-toon
@@ -33,6 +33,6 @@
 ".agents/pm/history/*.jsonl" merge=pm-history
 ".agents/pm/settings.json" merge=pm-json
 ".agents/pm/**/*.json" merge=pm-json
-".agents/pm/extensions/**" -merge
+".agents/pm/extensions/**" merge=text
 ".agents/pm/extensions/.managed-extensions.json" merge=pm-json
-# pm-cli:merge-drivers:end
+# pm-cli:merge-drivers:v2:end

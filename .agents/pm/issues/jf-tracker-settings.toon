@@ -1,0 +1,23 @@
+id: jf-tracker-settings
+title: Let the tracker work in a fresh clone
+description: "The pattern settings.json in .gitignore keeps credentials of the CLI out of the repository. It also matches .agents/pm/settings.json, so the tracker settings were never committed. In a fresh clone pm says that the tracker is not initialized, and no item can be read or written."
+type: Issue
+status: closed
+priority: 2
+tags[1]: tracker
+created_at: "2027-01-02T06:05:32.138Z"
+updated_at: "2027-01-02T06:18:15.134Z"
+closed_at: "2027-01-02T06:05:53.392Z"
+completed_at: "2027-01-02T06:05:53.392Z"
+author: claude-orchestrator
+acceptance_criteria: pm list works in a fresh clone. The settings of the CLI stay ignored.
+repro_steps: Clone the repository and run pm list.
+resolution: ".gitignore has an exception for .agents/pm/settings.json, and the settings with the prefix jf- are committed. They hold no credentials."
+expected_result: The open items.
+actual_result: The open items.
+files[3]{path,scope}:
+  .agents/pm/settings.json,project
+  .gitignore,project
+  AGENTS.md,project
+close_reason: pm list shows the open items in a fresh clone of this branch. Git still ignores settings.json in the root folder and in every other folder.
+body: ""

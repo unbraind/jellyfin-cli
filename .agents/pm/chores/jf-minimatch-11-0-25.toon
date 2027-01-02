@@ -1,0 +1,21 @@
+id: jf-minimatch-11-0-25
+title: Use a patched minimatch in the linter
+description: "eslint and typescript-eslint use minimatch 11.0.18, which has a medium advisory that 11.0.25 repairs. Only development is affected; the published package has no minimatch. An exact override held brace-expansion at 5.0.12, and the new minimatch asks for 5.1.6 or newer."
+type: Chore
+status: closed
+priority: 3
+tags[2]: dependencies,security
+created_at: "2027-01-02T06:05:33.359Z"
+updated_at: "2027-01-02T06:05:41.988Z"
+closed_at: "2027-01-02T06:05:41.950Z"
+completed_at: "2027-01-02T06:05:41.950Z"
+author: claude-orchestrator
+acceptance_criteria: "The lock file has minimatch 11.0.25 or newer, and the linter passes."
+resolution: "The override of brace-expansion is ^5.1.6, so later fixes arrive with the lock file alone."
+expected_result: No affected minimatch.
+actual_result: minimatch 11.0.33
+files[2]{path,scope}:
+  package-lock.json,project
+  package.json,project
+close_reason: minimatch is 11.0.33 and brace-expansion 5.1.6. The linter and the check of the lock file pass.
+body: ""
